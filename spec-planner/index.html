@@ -161,34 +161,35 @@ tr.dim td { color: var(--muted); }
 </style>
 
 <header class="top"><div class="top-in">
-  <div class="brand"><h1>分光観測プランナー</h1><span>Spectroscopic Observation Planner</span></div>
+  <div class="brand"><h1 data-en="Spectroscopic Observation Planner">分光観測プランナー</h1><span data-en="分光観測プランナー">Spectroscopic Observation Planner</span></div>
   <div class="actions">
-    <button class="btn" id="btnAddCmp" title="現在の構成を比較表に追加">＋ 比較に追加</button>
-    <button class="btn" id="btnLoad" title="保存した構成ファイル (.json) を読み込む">構成を読込</button>
-    <button class="btn local-only" id="btnSave" title="現在の構成を .json で保存">構成を保存</button>
-    <button class="btn" id="btnReset" title="すべての入力を初期値に戻す">初期値に戻す</button>
-    <button class="btn local-only" id="btnTheme" title="表示テーマを切り替える">テーマ: 自動</button>
+    <button class="btn" id="btnAddCmp" title="現在の構成を比較表に追加" data-en-title="Add the current setup to the comparison table" data-en="＋ Add to comparison">＋ 比較に追加</button>
+    <button class="btn" id="btnLoad" title="保存した構成ファイル (.json) を読み込む" data-en-title="Load a saved setup file (.json)" data-en="Load setup">構成を読込</button>
+    <button class="btn local-only" id="btnSave" title="現在の構成を .json で保存" data-en-title="Save the current setup as .json" data-en="Save setup">構成を保存</button>
+    <button class="btn" id="btnReset" title="すべての入力を初期値に戻す" data-en-title="Reset all inputs to their defaults" data-en="Reset">初期値に戻す</button>
+    <button class="btn local-only" id="btnTheme" title="表示テーマを切り替える" data-en-title="Switch the colour theme">テーマ: 自動</button>
+    <button class="btn" id="btnLang" title="表示言語を切り替える / Switch language">English</button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
   </div>
 </div></header>
 
 <div class="shell">
-  <aside class="rail" aria-label="機材パラメータ">
-    <details class="sec" open><summary>センサー <small id="sumSensor"></small></summary><div class="sec-body">
-      <select id="selSensor" aria-label="センサーのプリセット"></select><div id="prm-sensor"></div></div></details>
-    <details class="sec" open><summary>レンズ <small id="sumLens"></small></summary><div class="sec-body">
-      <select id="selLens" aria-label="レンズのプリセット"></select><div id="prm-lens"></div></div></details>
-    <details class="sec" open><summary>透過型グレーティング (対物) <small id="sumGrat"></small></summary><div class="sec-body">
-      <select id="selGrat" aria-label="グレーティングのプリセット"></select><div id="prm-grat"></div></div></details>
-    <details class="sec" open><summary>配置 (0次像の水平位置) <small id="sumX0"></small></summary><div class="sec-body x0">
-      <div class="x0-head"><label for="rgX0">0次位置 (センサー半幅に対する割合)</label><b class="num" id="x0Val"></b></div>
+  <aside class="rail" aria-label="機材パラメータ" data-en-aria-label="Equipment parameters">
+    <details class="sec" open><summary><span data-en="Sensor">センサー</span> <small id="sumSensor"></small></summary><div class="sec-body">
+      <select id="selSensor" aria-label="センサーのプリセット" data-en-aria-label="Sensor preset"></select><div id="prm-sensor"></div></div></details>
+    <details class="sec" open><summary><span data-en="Lens">レンズ</span> <small id="sumLens"></small></summary><div class="sec-body">
+      <select id="selLens" aria-label="レンズのプリセット" data-en-aria-label="Lens preset"></select><div id="prm-lens"></div></div></details>
+    <details class="sec" open><summary><span data-en="Transmission grating (objective)">透過型グレーティング (対物)</span> <small id="sumGrat"></small></summary><div class="sec-body">
+      <select id="selGrat" aria-label="グレーティングのプリセット" data-en-aria-label="Grating preset"></select><div id="prm-grat"></div></div></details>
+    <details class="sec" open><summary><span data-en="Layout (0th-order horizontal position)">配置 (0次像の水平位置)</span> <small id="sumX0"></small></summary><div class="sec-body x0">
+      <div class="x0-head"><label for="rgX0" data-en="0th-order position (fraction of sensor half-width)">0次位置 (センサー半幅に対する割合)</label><b class="num" id="x0Val"></b></div>
       <input type="range" id="rgX0" min="-0.95" max="0.95" step="0.01">
-      <p class="hint">−0.95 = 左端寄り / 0 = 中心 / +0.95 = 右端寄り。分散は右向き。図の ★ をドラッグしても動かせます。</p>
-      <button class="btn" id="btnRec">推奨位置に設定 (0次+1次を中央配置)</button></div></details>
-    <details class="sec" open><summary>流星スペクトル輝線 <small id="sumLines"></small></summary><div class="sec-body">
-      <div class="rowbtns"><button class="btn sm" data-set="all">全選択</button><button class="btn sm" data-set="none">全解除</button>
-        <button class="btn sm" data-set="strong">強線のみ</button><button class="btn sm" data-set="default">既定に戻す</button></div>
-      <p class="hint">■ 非常に強い　● 強い　・ 通常 (強度は参考資料に基づく)。種別名を押すと種別ごとに切り替わります。</p>
+      <p class="hint" data-en="−0.95 = near the left edge / 0 = center / +0.95 = near the right edge. Dispersion runs to the right. You can also drag the ★ in the figure.">−0.95 = 左端寄り / 0 = 中心 / +0.95 = 右端寄り。分散は右向き。図の ★ をドラッグしても動かせます。</p>
+      <button class="btn" id="btnRec" data-en="Set recommended position (center 0th + 1st)">推奨位置に設定 (0次+1次を中央配置)</button></div></details>
+    <details class="sec" open><summary><span data-en="Meteor emission lines">流星スペクトル輝線</span> <small id="sumLines"></small></summary><div class="sec-body">
+      <div class="rowbtns"><button class="btn sm" data-set="all" data-en="All on">全選択</button><button class="btn sm" data-set="none" data-en="All off">全解除</button>
+        <button class="btn sm" data-set="strong" data-en="Strong only">強線のみ</button><button class="btn sm" data-set="default" data-en="Defaults">既定に戻す</button></div>
+      <p class="hint" data-en="■ very strong　● strong　・ normal (strength from reference data). Click a species name to toggle the whole species.">■ 非常に強い　● 強い　・ 通常 (強度は参考資料に基づく)。種別名を押すと種別ごとに切り替わります。</p>
       <div id="lineGroups" style="display:flex;flex-direction:column;gap:9px"></div></div></details>
   </aside>
 
@@ -197,23 +198,23 @@ tr.dim td { color: var(--muted); }
     <dl class="kpis" id="kpis"></dl>
 
     <section class="card">
-      <div class="card-h"><h2>センサー面レイアウト (0次像と回折スペクトル)</h2>
-        <button class="btn sm" id="btnFit" title="1次スペクトルの長波長端まで表示範囲を広げる">スペクトル全体を表示</button>
-        <button class="btn sm local-only" id="btnPngStage">PNG 保存</button></div>
+      <div class="card-h"><h2 data-en="Sensor plane layout (0th-order image and diffracted spectra)">センサー面レイアウト (0次像と回折スペクトル)</h2>
+        <button class="btn sm" id="btnFit" title="1次スペクトルの長波長端まで表示範囲を広げる" data-en-title="Widen the view to the long-wavelength end of the 1st-order spectrum" data-en="Show whole spectrum">スペクトル全体を表示</button>
+        <button class="btn sm local-only" id="btnPngStage" data-en="Save PNG">PNG 保存</button></div>
       <div class="stage" id="stage"><div id="stageSvg"></div><div class="tip" id="stageTip" hidden></div></div>
     </section>
 
     <section class="card">
-      <div class="card-h"><h2>評価帯域の捕捉と画角内の占有</h2></div>
+      <div class="card-h"><h2 data-en="Band coverage and field-of-view occupancy">評価帯域の捕捉と画角内の占有</h2></div>
       <div class="cov" id="cov"></div>
     </section>
 
     <section class="card">
       <div class="tabs" role="tablist">
-        <button class="tab" role="tab" data-tab="eff">ブレーズ効率</button>
-        <button class="tab" role="tab" data-tab="lines">輝線チェック表</button>
-        <button class="tab" role="tab" data-tab="report">数値レポート</button>
-        <button class="tab" role="tab" data-tab="cmp">構成比較</button>
+        <button class="tab" role="tab" data-tab="eff" data-en="Blaze efficiency">ブレーズ効率</button>
+        <button class="tab" role="tab" data-tab="lines" data-en="Line check">輝線チェック表</button>
+        <button class="tab" role="tab" data-tab="report" data-en="Numeric report">数値レポート</button>
+        <button class="tab" role="tab" data-tab="cmp" data-en="Compare setups">構成比較</button>
       </div>
       <div class="panel" id="panel"></div>
     </section>
@@ -379,49 +380,57 @@ const Core = (() => {
     return r;
   }
 
-  function buildReport(p, r) {
-    const L = [], A = (s) => L.push(s);
+  function buildReport(p, r, lang = "ja") {
+    const L = [], A = (s) => L.push(s), T = (ja, en) => lang === "en" ? en : ja;
     const fmt = (v, nd = 2) => (v === null || v === undefined) ? "—" : v.toFixed(nd);
     const sg = (v, nd = 2) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(nd);
-    A("=== 基本光学量 ===");
-    A(`センサー: ${r.sensor_w_mm.toFixed(2)} × ${r.sensor_h_mm.toFixed(2)} mm (${p.nx}×${p.ny}px, ${p.pix_um}µm)`);
-    A(`視野角  水平: ${r.fov_h_deg.toFixed(2)}°  垂直: ${r.fov_v_deg.toFixed(2)}°`);
-    A(`        対角: ${r.fov_d_deg.toFixed(2)}°`);
-    A(`画素スケール: ${r.scale_arcsec.toFixed(2)} 秒角/px (${(r.scale_arcsec / 60).toFixed(3)} 分角/px)`);
-    A(`有効口径: ${r.aperture_mm.toFixed(1)} mm (f=${p.f_mm}mm, F${p.fnum})`);
+    A(T("=== 基本光学量 ===", "=== Basic optics ==="));
+    A(T("センサー: ", "Sensor: ") + `${r.sensor_w_mm.toFixed(2)} × ${r.sensor_h_mm.toFixed(2)} mm (${p.nx}×${p.ny}px, ${p.pix_um}µm)`);
+    A(T(`視野角  水平: ${r.fov_h_deg.toFixed(2)}°  垂直: ${r.fov_v_deg.toFixed(2)}°`, `FOV  H: ${r.fov_h_deg.toFixed(2)}°  V: ${r.fov_v_deg.toFixed(2)}°`));
+    A(T(`        対角: ${r.fov_d_deg.toFixed(2)}°`, `  Diag: ${r.fov_d_deg.toFixed(2)}°`));
+    A(T(`画素スケール: ${r.scale_arcsec.toFixed(2)} 秒角/px (${(r.scale_arcsec / 60).toFixed(3)} 分角/px)`,
+        `Pixel scale: ${r.scale_arcsec.toFixed(2)} arcsec/px (${(r.scale_arcsec / 60).toFixed(3)} arcmin/px)`));
+    A(T("有効口径: ", "Aperture: ") + `${r.aperture_mm.toFixed(1)} mm (f=${p.f_mm}mm, F${p.fnum})`);
     A("");
-    A("=== 1次スペクトル (対物グレーティング) ===");
-    A(`0次像位置: ${sg(r.x0_mm)} mm (視野角 ${sg(r.alpha_deg)}°)`);
-    if (r.lam_cutoff_nm) A(`伝搬限界波長: ${r.lam_cutoff_nm.toFixed(0)} nm` + (r.lam_cutoff_nm < p.lam_max_nm ? "  ← 上限をこれ以上は回折不可" : ""));
-    A(`回折角: ${fmt(r.theta1_min_deg)}° (λ${p.lam_min_nm.toFixed(0)}) 〜 ${fmt(r.theta1_max_deg)}° (λ${r.lam_eff_max_nm.toFixed(0)})`);
+    A(T("=== 1次スペクトル (対物グレーティング) ===", "=== 1st-order spectrum (objective grating) ==="));
+    A(T(`0次像位置: ${sg(r.x0_mm)} mm (視野角 ${sg(r.alpha_deg)}°)`, `0th-order position: ${sg(r.x0_mm)} mm (field angle ${sg(r.alpha_deg)}°)`));
+    if (r.lam_cutoff_nm) A(T("伝搬限界波長: ", "Cutoff wavelength: ") + `${r.lam_cutoff_nm.toFixed(0)} nm`
+      + (r.lam_cutoff_nm < p.lam_max_nm ? T("  ← 上限をこれ以上は回折不可", "  ← no diffraction beyond this") : ""));
+    A(T("回折角: ", "Diffraction angle: ") + `${fmt(r.theta1_min_deg)}° (λ${p.lam_min_nm.toFixed(0)})` + T(" 〜 ", " – ") + `${fmt(r.theta1_max_deg)}° (λ${r.lam_eff_max_nm.toFixed(0)})`);
     if (r.spec_len_mm !== null) {
-      A(`像位置: ${sg(r.x1_min_mm)} 〜 ${sg(r.x1_max_mm)} mm`);
-      A(`スペクトル長: ${r.spec_len_mm.toFixed(2)} mm = ${r.spec_len_px.toFixed(0)} px`);
+      A(T("像位置: ", "Image position: ") + sg(r.x1_min_mm) + T(" 〜 ", " – ") + `${sg(r.x1_max_mm)} mm`);
+      A(T("スペクトル長: ", "Spectrum length: ") + `${r.spec_len_mm.toFixed(2)} mm = ${r.spec_len_px.toFixed(0)} px`);
     }
     A("");
-    A("=== 画角内の占有割合 ===");
+    A(T("=== 画角内の占有割合 ===", "=== Fraction of field of view ==="));
     if (r.frac_spec_fov !== null) {
-      A(`1次スペクトル角度スパン: ${r.span_spec_deg.toFixed(2)}° → 水平視野の ${(100 * r.frac_spec_fov).toFixed(1)} %`);
-      A(`0次〜1次(λmax)全体:     ${r.span_full_deg.toFixed(2)}° → 水平視野の ${(100 * r.frac_full_fov).toFixed(1)} %`);
-      A(`センサー右端で捉えられる最大波長: ${fmt(r.lam_at_edge_nm, 0)} nm`);
-      A(`評価帯域 (${p.lam_min_nm.toFixed(0)}–${p.lam_max_nm.toFixed(0)} nm) の捕捉率: ${(100 * r.band_captured_frac).toFixed(1)} %`);
-      A("収まり判定: " + (r.fits_on_sensor ? "○ 0次+1次ともセンサー内" : "× 1次の一部がセンサー外"));
-      if (r.recommend_x0_frac !== null) A(`推奨0次位置: 半幅の ${sg(r.recommend_x0_frac)} (スライダーで設定可)`);
+      A(T(`1次スペクトル角度スパン: ${r.span_spec_deg.toFixed(2)}° → 水平視野の ${(100 * r.frac_spec_fov).toFixed(1)} %`,
+          `1st-order angular span:   ${r.span_spec_deg.toFixed(2)}° → ${(100 * r.frac_spec_fov).toFixed(1)} % of HFOV`));
+      A(T(`0次〜1次(λmax)全体:     ${r.span_full_deg.toFixed(2)}° → 水平視野の ${(100 * r.frac_full_fov).toFixed(1)} %`,
+          `0th to 1st (λmax) total: ${r.span_full_deg.toFixed(2)}° → ${(100 * r.frac_full_fov).toFixed(1)} % of HFOV`));
+      A(T("センサー右端で捉えられる最大波長: ", "Max λ at sensor right edge: ") + `${fmt(r.lam_at_edge_nm, 0)} nm`);
+      A(T(`評価帯域 (${p.lam_min_nm.toFixed(0)}–${p.lam_max_nm.toFixed(0)} nm) の捕捉率: ${(100 * r.band_captured_frac).toFixed(1)} %`,
+          `Captured fraction of eval. band (${p.lam_min_nm.toFixed(0)}–${p.lam_max_nm.toFixed(0)} nm): ${(100 * r.band_captured_frac).toFixed(1)} %`));
+      A(T("収まり判定: ", "Fit check: ") + (r.fits_on_sensor ? T("○ 0次+1次ともセンサー内", "○ 0th + 1st both on sensor") : T("× 1次の一部がセンサー外", "× part of 1st order off sensor")));
+      if (r.recommend_x0_frac !== null) A(T(`推奨0次位置: 半幅の ${sg(r.recommend_x0_frac)} (スライダーで設定可)`,
+          `Recommended 0th position: ${sg(r.recommend_x0_frac)} of half-width (set via slider)`));
     } else {
-      A("1次光が伝搬できません (溝本数×波長が大きすぎます)");
+      A(T("1次光が伝搬できません (溝本数×波長が大きすぎます)", "1st order cannot propagate (groove density × λ too large)"));
     }
     A("");
-    A("=== 波長分散 (1次) ===");
+    A(T("=== 波長分散 (1次) ===", "=== Dispersion (1st order) ==="));
     for (const lam of [400, 500, 600, 700, 800]) {
       const dl = r.dispersion_nm_per_px[lam];
-      A(`  ${lam} nm: ` + (dl ? `${dl.toFixed(3)} nm/px` : "伝搬不可"));
+      A(`  ${lam} nm: ` + (dl ? `${dl.toFixed(3)} nm/px` : T("伝搬不可", "no propagation")));
     }
-    if (r.R_2px_550) A(`2px サンプリング分解能 R(550nm) ≈ ${r.R_2px_550.toFixed(0)}`);
+    if (r.R_2px_550) A(T("2px サンプリング分解能 R(550nm) ≈ ", "Resolving power R(550nm), 2-px sampling ≈ ") + r.R_2px_550.toFixed(0));
     A("");
-    A("=== ブレーズ効率 (sinc² 近似) ===");
-    A(`設計波長 ${p.blaze_nm.toFixed(0)} nm で 1次: ${(100 * r.eff_1st_at_blaze).toFixed(0)} %, 0次: ${(100 * r.eff_0th_at_blaze).toFixed(0)} %`);
+    A(T("=== ブレーズ効率 (sinc² 近似) ===", "=== Blaze efficiency (sinc² approx.) ==="));
+    A(T(`設計波長 ${p.blaze_nm.toFixed(0)} nm で 1次: ${(100 * r.eff_1st_at_blaze).toFixed(0)} %, 0次: ${(100 * r.eff_0th_at_blaze).toFixed(0)} %`,
+        `At design λ ${p.blaze_nm.toFixed(0)} nm: 1st ${(100 * r.eff_1st_at_blaze).toFixed(0)} %, 0th ${(100 * r.eff_0th_at_blaze).toFixed(0)} %`));
     const lam_c = 0.5 * (p.lam_min_nm + p.lam_max_nm);
-    A(`帯域中心 ${lam_c.toFixed(0)} nm で 1次: ${(100 * r.eff_1st_at_center).toFixed(0)} %, 0次: ${(100 * r.eff_0th_at_center).toFixed(0)} %`);
+    A(T(`帯域中心 ${lam_c.toFixed(0)} nm で 1次: ${(100 * r.eff_1st_at_center).toFixed(0)} %, 0次: ${(100 * r.eff_0th_at_center).toFixed(0)} %`,
+        `At band center ${lam_c.toFixed(0)} nm: 1st ${(100 * r.eff_1st_at_center).toFixed(0)} %, 0th ${(100 * r.eff_0th_at_center).toFixed(0)} %`));
     return L.join("\n");
   }
   return { METEOR_LINES, GROUP_ORDER, MOLECULAR_BANDS, CUSTOM, SENSOR_PRESETS, LENS_PRESETS, GRATING_PRESETS,
@@ -433,7 +442,12 @@ if (typeof module !== "undefined") module.exports = Core;
 <script>
 (() => {
 "use strict";
-document.documentElement.lang = "ja";
+// ---------- 言語 (日本語 / English) : LIF Shower Planner と同じ決め方 (?lang= → 前回の選択 → ブラウザの言語) ----------
+const LKEY = "meteorSpecPlanner.lang";
+let LANG = "ja";
+try { const q = new URLSearchParams(location.search).get("lang"), st = localStorage.getItem(LKEY); LANG = (q === "en" || q === "ja") ? q : (st === "en" || st === "ja") ? st : ((navigator.language || "ja").toLowerCase().indexOf("ja") === 0 ? "ja" : "en"); } catch (e) { LANG = "ja"; }
+const TR = (ja, en) => LANG === "en" ? en : ja;
+document.documentElement.lang = LANG;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const { METEOR_LINES, GROUP_ORDER, MOLECULAR_BANDS, CUSTOM } = Core;
@@ -452,6 +466,12 @@ const PARAMS = [
   ["f_mm", "焦点距離", "mm", 2.0, 300.0, 0.5, false, "lens"], ["fnum", "F値", "", 0.8, 22.0, 0.1, false, "lens"],
   ["g_per_mm", "溝本数", "本/mm", 10, 1200, 1, false, "grat"], ["blaze_nm", "設計(ブレーズ)波長", "nm", 300, 1000, 1, false, "grat"],
   ["lam_min_nm", "評価波長 下限", "nm", 200, 900, 5, false, "grat"], ["lam_max_nm", "評価波長 上限", "nm", 400, 1200, 5, false, "grat"]];
+const PARAM_EN = { pix_um: "Pixel size", nx: "Pixels (H)", ny: "Pixels (V)", f_mm: "Focal length", fnum: "F-number", g_per_mm: "Groove density",
+  blaze_nm: "Design (blaze) λ", lam_min_nm: "Eval. λ min", lam_max_nm: "Eval. λ max" };
+const unitT = (u) => u === "本/mm" ? TR(u, "gr/mm") : u;
+// プリセット名の英語表記 (値として持つのは日本語の名称のまま。表示だけ置き換える)
+const PRESET_EN = [["カスタム (手動入力)", "Custom (manual entry)"], ["フルサイズ", "full frame"], ["広角 ", "Wide "], ["本/mm", "gr/mm"]];
+const presetLabel = (n) => LANG === "en" ? PRESET_EN.reduce((s, [ja, en]) => s.split(ja).join(en), n) : n;
 const DEFAULT_V = { pix_um: 4.63, nx: 4144, ny: 2822, f_mm: 50.0, fnum: 1.2, g_per_mm: 300.0, blaze_nm: 560.0, lam_min_nm: 300.0, lam_max_nm: 1000.0 };
 const defaults = () => ({ v: { ...DEFAULT_V }, x0: 0.0, lines: METEOR_LINES.map((e) => !!e[4]), bands: MOLECULAR_BANDS.map(() => true) });
 
@@ -481,17 +501,25 @@ let last = null, stageView = null, dragView = null, effView = null, dragging = f
 /* ---------- 入力レールの構築 ---------- */
 for (const [key, label, unit, lo, hi, step, isInt, sec] of PARAMS) {
   const d = document.createElement("div"); d.className = "prm";
-  d.innerHTML = `<label for="in-${key}">${label}${unit ? ` <i>[${unit}]</i>` : ""}</label>
+  d.innerHTML = `<label for="in-${key}"></label>
     <input type="number" id="in-${key}" step="${step}" inputmode="decimal">
-    <input type="range" id="rg-${key}" min="${lo}" max="${hi}" step="${step}" aria-label="${label}">`;
+    <input type="range" id="rg-${key}" min="${lo}" max="${hi}" step="${step}">`;
   $("#prm-" + sec).appendChild(d);
   $("#in-" + key).addEventListener("input", (e) => { const t = e.target.value.trim(); state.v[key] = t === "" ? NaN : Number(t); update(e.target); });
   $("#rg-" + key).addEventListener("input", (e) => { let f = Number(e.target.value); state.v[key] = isInt ? Math.round(f) : Math.round(f / step) * step; update(e.target); });
 }
+function paramLabels() {
+  for (const [key, label, unit] of PARAMS) {
+    const t = TR(label, PARAM_EN[key]), u = unitT(unit);
+    $(`label[for="in-${key}"]`).innerHTML = `${t}${u ? ` <i>[${u}]</i>` : ""}`;
+    $("#rg-" + key).setAttribute("aria-label", t);
+  }
+}
 $("#prm-sensor").style.cssText = $("#prm-lens").style.cssText = $("#prm-grat").style.cssText = "display:flex;flex-direction:column;gap:7px";
+function fillOptions(id, presets) { const sel = $(id), v = sel.value; sel.innerHTML = presets.map(([n]) => `<option value="${esc(n)}">${esc(presetLabel(n))}</option>`).join(""); if (v) sel.value = v; }
 function fillSelect(id, presets, keys) {
   const sel = $(id);
-  sel.innerHTML = presets.map(([n]) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  fillOptions(id, presets);
   sel.addEventListener("change", () => {
     const hit = presets.find(([n]) => n === sel.value);
     if (hit && hit[1]) keys.forEach((k, i) => { state.v[k] = hit[1][i]; });
@@ -510,11 +538,11 @@ const matchPreset = (presets, keys) => (presets.find(([, v]) => v && keys.every(
   const ordered = GROUP_ORDER.filter((g) => by[g]).concat(Object.keys(by).filter((g) => !GROUP_ORDER.includes(g)));
   let h = "";
   for (const g of ordered) {
-    h += `<div class="grp"><button class="grp-h" data-grp="${esc(g)}" title="種別ごと切替"><span class="sw" style="background:${GROUP_COLORS[g] || "#888"}"></span>${esc(g)} <small data-cnt="${esc(g)}"></small><em>種別ごと切替</em></button><div class="chips">`;
+    h += `<div class="grp"><button class="grp-h" data-grp="${esc(g)}" title="種別ごと切替" data-en-title="Toggle the whole species"><span class="sw" style="background:${GROUP_COLORS[g] || "#888"}"></span>${esc(g)} <small data-cnt="${esc(g)}"></small><em data-en="toggle species">種別ごと切替</em></button><div class="chips">`;
     for (const i of by[g]) { const [name, lam, , rank] = METEOR_LINES[i]; h += `<label class="chip" title="${esc(name)} ${lam.toFixed(1)} nm"><input type="checkbox" data-line="${i}">${RANK[rank]} ${lam.toFixed(1)}${/ [A-Za-z]\d?$/.test(name) && name.split(" ").length > 2 ? " " + esc(name.split(" ").pop()) : ""}</label>`; }
     h += `</div></div>`;
   }
-  h += `<div class="grp"><div class="grp-h" style="cursor:default"><span class="sw" style="background:var(--band)"></span>分子バンド (OH/AlO/TiO/N₂/N₂⁺)</div><div class="chips">`;
+  h += `<div class="grp"><div class="grp-h" style="cursor:default"><span class="sw" style="background:var(--band)"></span><span data-en="Molecular bands (OH/AlO/TiO/N₂/N₂⁺)">分子バンド (OH/AlO/TiO/N₂/N₂⁺)</span></div><div class="chips">`;
   MOLECULAR_BANDS.forEach(([name, la, lb], j) => { h += `<label class="chip"><input type="checkbox" data-band="${j}">${esc(name)} ${la.toFixed(0)}–${lb.toFixed(0)}</label>`; });
   h += `</div></div>`;
   const box = $("#lineGroups"); box.innerHTML = h;
@@ -568,12 +596,12 @@ function syncRail(src) {
   $("#selGrat").value = matchPreset(Core.GRATING_PRESETS, ["g_per_mm", "blaze_nm"]);
   if ($("#rgX0") !== src) $("#rgX0").value = state.x0;
   $("#x0Val").textContent = sg(state.x0);
-  $("#sumX0").textContent = state.x0 === 0 ? "中心" : sg(state.x0);
+  $("#sumX0").textContent = state.x0 === 0 ? TR("中心", "center") : sg(state.x0);
   document.querySelectorAll("[data-line]").forEach((c) => { c.checked = state.lines[+c.dataset.line]; });
   document.querySelectorAll("[data-band]").forEach((c) => { c.checked = state.bands[+c.dataset.band]; });
   for (const [g, idx] of Object.entries(window.__groups)) $(`[data-cnt="${CSS.escape(g)}"]`).textContent = `${idx.filter((k) => state.lines[k]).length}/${idx.length}`;
   const on = state.lines.filter(Boolean).length + state.bands.filter(Boolean).length;
-  $("#sumLines").textContent = `表示 ${on} / 全 ${METEOR_LINES.length + MOLECULAR_BANDS.length} 件`;
+  $("#sumLines").textContent = TR(`表示 ${on} / 全 ${METEOR_LINES.length + MOLECULAR_BANDS.length} 件`, `${on} of ${METEOR_LINES.length + MOLECULAR_BANDS.length} shown`);
   $("#btnFit").classList.toggle("on", state.fitAll);
 }
 
@@ -582,29 +610,32 @@ function update(src) {
   const p = readParams();
   $("#work").classList.toggle("stale", !p);
   if (!p) {
-    $("#verdict").innerHTML = `<span class="pill crit">× 入力値が不正です</span><p>数値欄に数字以外が入っていないか、評価波長の下限が上限以上になっていないかを確認してください。</p>`;
+    $("#verdict").innerHTML = `<span class="pill crit">${TR("× 入力値が不正です", "× Invalid input")}</span><p>${TR("数値欄に数字以外が入っていないか、評価波長の下限が上限以上になっていないかを確認してください。", "Check that the number fields contain only numbers and that the lower evaluation wavelength is below the upper one.")}</p>`;
     return;
   }
   const r = Core.compute(p);
   last = { p, r };
   $("#sumSensor").textContent = `${r.sensor_w_mm.toFixed(1)} × ${r.sensor_h_mm.toFixed(1)} mm`;
-  $("#sumLens").textContent = `口径 ${r.aperture_mm.toFixed(1)} mm`;
-  $("#sumGrat").textContent = `${fmtNum(p.g_per_mm)} 本/mm`;
+  $("#sumLens").textContent = `${TR("口径", "aperture")} ${r.aperture_mm.toFixed(1)} mm`;
+  $("#sumGrat").textContent = `${fmtNum(p.g_per_mm)} ${unitT("本/mm")}`;
   renderVerdict(); renderKpis(); renderStage(); renderCov(); renderTab(); save();
 }
 
 function renderVerdict() {
   const { p, r } = last; let h;
   if (r.frac_spec_fov === null) {
-    h = `<span class="pill crit">× 1次光が伝搬できません</span><p>溝本数×波長が大きすぎます。${r.lam_cutoff_nm && r.lam_cutoff_nm <= p.lam_max_nm ? `評価波長の上限 (${p.lam_max_nm.toFixed(0)} nm) が伝搬限界 (${r.lam_cutoff_nm.toFixed(0)} nm) に届いています。上限を伝搬限界より下げるか、` : "評価波長の上限を下げるか、"}溝本数の少ないグレーティングを選んでください。</p>`;
+    const reach = r.lam_cutoff_nm && r.lam_cutoff_nm <= p.lam_max_nm;
+    h = `<span class="pill crit">${TR("× 1次光が伝搬できません", "× 1st order cannot propagate")}</span><p>` + TR(
+      `溝本数×波長が大きすぎます。${reach ? `評価波長の上限 (${p.lam_max_nm.toFixed(0)} nm) が伝搬限界 (${r.lam_cutoff_nm.toFixed(0)} nm) に届いています。上限を伝搬限界より下げるか、` : "評価波長の上限を下げるか、"}溝本数の少ないグレーティングを選んでください。`,
+      `Groove density × wavelength is too large. ${reach ? `The upper evaluation wavelength (${p.lam_max_nm.toFixed(0)} nm) reaches the cutoff (${r.lam_cutoff_nm.toFixed(0)} nm). Lower the upper limit below the cutoff, or ` : "Lower the upper evaluation wavelength, or "}choose a grating with fewer grooves.`) + `</p>`;
   } else if (r.fits_on_sensor) {
-    h = `<span class="pill good">○ 0次+1次ともセンサー内</span><p>評価帯域 ${p.lam_min_nm.toFixed(0)}–${r.lam_eff_max_nm.toFixed(0)} nm の1次スペクトルがすべてセンサーに載ります。</p>`;
+    h = `<span class="pill good">${TR("○ 0次+1次ともセンサー内", "○ 0th + 1st both on sensor")}</span><p>${TR(`評価帯域 ${p.lam_min_nm.toFixed(0)}–${r.lam_eff_max_nm.toFixed(0)} nm の1次スペクトルがすべてセンサーに載ります。`, `The whole 1st-order spectrum for the band ${p.lam_min_nm.toFixed(0)}–${r.lam_eff_max_nm.toFixed(0)} nm falls on the sensor.`)}</p>`;
   } else {
     const rec = r.recommend_x0_frac;
-    h = `<span class="pill warn">× 1次の一部がセンサー外</span><p>センサー右端は ${r.lam_at_edge_nm.toFixed(0)} nm。それより長波長側は写りません。</p>`
-      + (rec !== null && Math.abs(rec - p.x0_frac) > 0.005 ? `<button class="btn sm" id="vRec">推奨位置 ${sg(rec)} に設定</button>` : "");
+    h = `<span class="pill warn">${TR("× 1次の一部がセンサー外", "× Part of the 1st order is off the sensor")}</span><p>${TR(`センサー右端は ${r.lam_at_edge_nm.toFixed(0)} nm。それより長波長側は写りません。`, `The sensor's right edge is at ${r.lam_at_edge_nm.toFixed(0)} nm. Longer wavelengths are not recorded.`)}</p>`
+      + (rec !== null && Math.abs(rec - p.x0_frac) > 0.005 ? `<button class="btn sm" id="vRec">${TR(`推奨位置 ${sg(rec)} に設定`, `Set recommended position ${sg(rec)}`)}</button>` : "");
   }
-  if (r.lam_cutoff_nm && r.lam_cutoff_nm < p.lam_max_nm) h += `<span class="pill mute">伝搬限界 ${r.lam_cutoff_nm.toFixed(0)} nm</span>`;
+  if (r.lam_cutoff_nm && r.lam_cutoff_nm < p.lam_max_nm) h += `<span class="pill mute">${TR("伝搬限界", "Cutoff")} ${r.lam_cutoff_nm.toFixed(0)} nm</span>`;
   $("#verdict").innerHTML = h;
   const b = $("#vRec"); if (b) b.addEventListener("click", applyRecommended);
 }
@@ -613,12 +644,12 @@ function renderKpis() {
   const { p, r } = last, d = r.dispersion_nm_per_px, lamC = 0.5 * (p.lam_min_nm + p.lam_max_nm);
   const k = (t, v, u, s) => `<div class="kpi"><dt>${t}</dt><dd><div class="v">${v}${u ? `<u>${u}</u>` : ""}</div><div class="s">${s}</div></dd></div>`;
   $("#kpis").innerHTML =
-    k("視野角 (水平 × 垂直)", `${r.fov_h_deg.toFixed(1)}° × ${r.fov_v_deg.toFixed(1)}°`, "", `対角 ${r.fov_d_deg.toFixed(1)}°`)
-    + k("画素スケール", r.scale_arcsec.toFixed(1), "秒角/px", `${(r.scale_arcsec / 60).toFixed(3)} 分角/px`)
-    + k("1次スペクトル長", r.spec_len_px === null ? "—" : r.spec_len_px.toFixed(0), "px", r.spec_len_mm === null ? "伝搬不可" : `${r.spec_len_mm.toFixed(2)} mm`)
-    + k("波長分散 (500 nm)", d[500] ? d[500].toFixed(3) : "—", "nm/px", r.R_2px_550 ? `R(550 nm) ≈ ${r.R_2px_550.toFixed(0)} (2 px)` : "R 算出不可")
-    + k("評価帯域の捕捉率", (100 * r.band_captured_frac).toFixed(1), "%", r.frac_spec_fov === null ? "—" : `${r.lam_captured_lo.toFixed(0)}–${Math.max(r.lam_captured_lo, r.lam_captured_hi).toFixed(0)} nm`)
-    + k(`1次効率 (帯域中心 ${lamC.toFixed(0)} nm)`, (100 * r.eff_1st_at_center).toFixed(0), "%", `0次 ${(100 * r.eff_0th_at_center).toFixed(0)} % · sinc² 近似`);
+    k(TR("視野角 (水平 × 垂直)", "Field of view (H × V)"), `${r.fov_h_deg.toFixed(1)}° × ${r.fov_v_deg.toFixed(1)}°`, "", `${TR("対角", "diag.")} ${r.fov_d_deg.toFixed(1)}°`)
+    + k(TR("画素スケール", "Pixel scale"), r.scale_arcsec.toFixed(1), TR("秒角/px", "arcsec/px"), `${(r.scale_arcsec / 60).toFixed(3)} ${TR("分角/px", "arcmin/px")}`)
+    + k(TR("1次スペクトル長", "1st-order spectrum length"), r.spec_len_px === null ? "—" : r.spec_len_px.toFixed(0), "px", r.spec_len_mm === null ? TR("伝搬不可", "no propagation") : `${r.spec_len_mm.toFixed(2)} mm`)
+    + k(TR("波長分散 (500 nm)", "Dispersion (500 nm)"), d[500] ? d[500].toFixed(3) : "—", "nm/px", r.R_2px_550 ? `R(550 nm) ≈ ${r.R_2px_550.toFixed(0)} (2 px)` : TR("R 算出不可", "R not available"))
+    + k(TR("評価帯域の捕捉率", "Band captured"), (100 * r.band_captured_frac).toFixed(1), "%", r.frac_spec_fov === null ? "—" : `${r.lam_captured_lo.toFixed(0)}–${Math.max(r.lam_captured_lo, r.lam_captured_hi).toFixed(0)} nm`)
+    + k(TR(`1次効率 (帯域中心 ${lamC.toFixed(0)} nm)`, `1st-order efficiency (band center ${lamC.toFixed(0)} nm)`), (100 * r.eff_1st_at_center).toFixed(0), "%", TR(`0次 ${(100 * r.eff_0th_at_center).toFixed(0)} % · sinc² 近似`, `0th ${(100 * r.eff_0th_at_center).toFixed(0)} % · sinc² approx.`));
 }
 
 const niceStep = (range, target) => { const raw = range / target, e = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / e; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * e; };
@@ -663,11 +694,11 @@ function renderStage() {
     const x = X(f * Math.tan(t * Math.PI / 180));
     ax += `<line x1="${n1(x)}" x2="${n1(x)}" y1="${T - 4}" y2="${T}" stroke="${C.mu}" stroke-width="1"/><text x="${n1(x)}" y="${T - 8}" text-anchor="middle">${fmtNum(Math.round(t / ts) * ts)}°</text>`;
   }
-  ax += `<text x="${L}" y="${T - 24}" text-anchor="start">画角 [°]</text><text x="${L + PW}" y="${T + PH + 30}" text-anchor="end">センサー水平位置 [mm]</text>`;
-  ax += `<text x="12" y="${T + PH / 2}" text-anchor="middle" transform="rotate(-90 12 ${T + PH / 2})">垂直位置 [mm]</text>`;
+  ax += `<text x="${L}" y="${T - 24}" text-anchor="start">${TR("画角 [°]", "Field angle [°]")}</text><text x="${L + PW}" y="${T + PH + 30}" text-anchor="end">${TR("センサー水平位置 [mm]", "Sensor x [mm]")}</text>`;
+  ax += `<text x="12" y="${T + PH / 2}" text-anchor="middle" transform="rotate(-90 12 ${T + PH / 2})">${TR("垂直位置 [mm]", "Sensor y [mm]")}</text>`;
   out.push(`<g clip-path="url(#cpPlot)">${grid}</g>`);
   out.push(`<rect x="${n1(X(-w / 2))}" y="${n1(Y(h / 2))}" width="${n1(w * s)}" height="${n1(h * s)}" fill="${C.sensor}" stroke="${C.fg}" stroke-width="1.5"/>`);
-  out.push(`<text x="${n1(X(-w / 2) + 8)}" y="${n1(Y(h / 2) + 16)}" fill="${C.mu}" font-size="10.5">センサー ${w.toFixed(1)} × ${h.toFixed(1)} mm · ${p.nx} × ${p.ny} px</text>`);
+  out.push(`<text x="${n1(X(-w / 2) + 8)}" y="${n1(Y(h / 2) + 16)}" fill="${C.mu}" font-size="10.5">${TR("センサー", "Sensor")} ${w.toFixed(1)} × ${h.toFixed(1)} mm · ${p.nx} × ${p.ny} px</text>`);
 
   // 回折次数のバンド
   const tw = (t) => [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 10.5 : 6.2), 0);
@@ -692,9 +723,9 @@ function renderStage() {
     else { if (x1 - 8 - lw > L) { tx = x1 - 8; anc = "end"; } else { tx = Math.max(x1, L) + 6; anc = "start"; } }
     out.push(`<text x="${n1(tx)}" y="${n1(ty)}" text-anchor="${anc}" fill="${C.fg}" font-size="11.5" font-weight="600" stroke="${C.sensor}" stroke-width="3" paint-order="stroke">${label}</text>`);
   }
-  order(1, 0.0, false, "1次光", "right");
-  order(-1, 0.0, true, "−1次光", "left");
-  order(2, -0.36 * h, true, "2次光", "left");
+  order(1, 0.0, false, TR("1次光", "1st order"), "right");
+  order(-1, 0.0, true, TR("−1次光", "−1st order"), "left");
+  order(2, -0.36 * h, true, TR("2次光", "2nd order"), "left");
 
   // 輝線 (ラベルは重ならない段へ自動で振り分け)
   const vis = [];
@@ -738,11 +769,11 @@ function renderStage() {
   let star = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 4.2 : 10; star += `${n1(sx + rr * Math.cos(a))},${n1(sy + rr * Math.sin(a))} `; }
   out.push(`<line x1="${n1(sx)}" x2="${n1(sx)}" y1="${n1(Y(h / 2))}" y2="${n1(Y(-h / 2))}" stroke="${C.mu}" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>`);
   out.push(`<polygon points="${star}" fill="#ffffff" stroke="${C.sensor}" stroke-width="1"/>`);
-  out.push(`<text x="${n1(sx)}" y="${n1(sy + 26)}" text-anchor="middle" fill="${C.fg}" font-size="10.5" stroke="${C.sensor}" stroke-width="3" paint-order="stroke">0次 (流星像)</text>`);
+  out.push(`<text x="${n1(sx)}" y="${n1(sy + 26)}" text-anchor="middle" fill="${C.fg}" font-size="10.5" stroke="${C.sensor}" stroke-width="3" paint-order="stroke">${TR("0次 (流星像)", "0th (meteor)")}</text>`);
   out.push(`<line id="xh" x1="0" x2="0" y1="${T}" y2="${T + PH}" stroke="${C.fg}" stroke-width="1" opacity=".6" visibility="hidden"/>`);
-  out.push(`<circle data-drag="x0" cx="${n1(sx)}" cy="${n1(sy)}" r="20" fill="#ffffff" fill-opacity="0.001" style="cursor:ew-resize;touch-action:none"><title>ドラッグで0次像の位置を変更</title></circle>`);
+  out.push(`<circle data-drag="x0" cx="${n1(sx)}" cy="${n1(sy)}" r="20" fill="#ffffff" fill-opacity="0.001" style="cursor:ew-resize;touch-action:none"><title>${TR("ドラッグで0次像の位置を変更", "Drag to move the 0th-order image")}</title></circle>`);
 
-  $("#stageSvg").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${V.W}" height="${H}" viewBox="0 0 ${V.W} ${H}" font-family='${FONT}' role="img" aria-label="センサー面上の0次像と回折スペクトルの配置図"><defs>${defs.join("")}</defs>${out[0]}<g fill="${C.mu}" font-size="10.5">${ax}</g>${out.slice(1).join("")}</svg>`;
+  $("#stageSvg").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${V.W}" height="${H}" viewBox="0 0 ${V.W} ${H}" font-family='${FONT}' role="img" aria-label="${TR("センサー面上の0次像と回折スペクトルの配置図", "Layout of the 0th-order image and diffracted spectra on the sensor plane")}"><defs>${defs.join("")}</defs>${out[0]}<g fill="${C.mu}" font-size="10.5">${ax}</g>${out.slice(1).join("")}</svg>`;
 }
 
 // センサー面のポインタ操作: ★のドラッグとカーソル位置の読み取り
@@ -762,12 +793,12 @@ function renderStage() {
     if (xh) { xh.setAttribute("x1", m.px); xh.setAttribute("x2", m.px); xh.setAttribute("visibility", "visible"); }
     const pix = p.pix_um / 1000, w = r.sensor_w_mm, th = Math.atan(m.x / p.f_mm), alpha = r.alpha_deg * Math.PI / 180;
     const lam = (Math.sin(th) - Math.sin(alpha)) / (p.g_per_mm * 1e-6), on = Math.abs(m.x) <= w / 2;
-    let h = `<b>x ${sg(m.x)} mm</b> <i>${on ? `画素列 ${Math.round((m.x + w / 2) / pix)}` : "センサー外"} · 画角 ${sg(th * 180 / Math.PI, 1)}°</i>`;
+    let h = `<b>x ${sg(m.x)} mm</b> <i>${on ? `${TR("画素列", "column")} ${Math.round((m.x + w / 2) / pix)}` : TR("センサー外", "off sensor")} · ${TR("画角", "angle")} ${sg(th * 180 / Math.PI, 1)}°</i>`;
     if (lam > 0) {
       const inBand = lam >= p.lam_min_nm && lam <= p.lam_max_nm;
-      h += `<br><span class="k" style="background:${rgbCss(lam)}"></span>1次 <b>${lam.toFixed(1)} nm</b>${inBand ? "" : " <i>(評価範囲外)</i>"} <i>· ${(pix / (p.f_mm * p.g_per_mm * 1e-6 / Math.cos(th) ** 3)).toFixed(3)} nm/px</i>`;
-      h += `<br><span class="k" style="background:${rgbCss(lam / 2)}"></span>同じ位置の2次 <b>${(lam / 2).toFixed(1)} nm</b>`;
-    } else h += `<br><i>0次像より左 (−1次側)</i>`;
+      h += `<br><span class="k" style="background:${rgbCss(lam)}"></span>${TR("1次", "1st")} <b>${lam.toFixed(1)} nm</b>${inBand ? "" : ` <i>${TR("(評価範囲外)", "(outside eval. band)")}</i>`} <i>· ${(pix / (p.f_mm * p.g_per_mm * 1e-6 / Math.cos(th) ** 3)).toFixed(3)} nm/px</i>`;
+      h += `<br><span class="k" style="background:${rgbCss(lam / 2)}"></span>${TR("同じ位置の2次", "2nd order here")} <b>${(lam / 2).toFixed(1)} nm</b>`;
+    } else h += `<br><i>${TR("0次像より左 (−1次側)", "left of the 0th-order image (−1st side)")}</i>`;
     tip.innerHTML = h; tip.hidden = false;
     const tw = tip.offsetWidth; tip.style.left = Math.max(4, Math.min(m.px + 14, V.W - tw - 4)) + "px"; tip.style.top = (V.T + 6) + "px";
   });
@@ -782,20 +813,24 @@ function renderCov() {
   const ok = r.frac_spec_fov !== null, hi = ok ? Math.max(r.lam_captured_lo, r.lam_captured_hi) : l1, lam2nd = 2 * l1;
   let bar = `<div style="left:0;right:0;background:linear-gradient(90deg,${stops.join(",")})"></div><div class="cov-out" style="left:${pos(hi)}%;right:0"></div>`;
   const notes = [];
-  if (ok) notes.push(`<li>センサーに写る範囲 <b>${r.lam_captured_lo.toFixed(0)}–${hi.toFixed(0)} nm</b> (評価帯域の ${(100 * r.band_captured_frac).toFixed(1)} %)</li>`);
-  else notes.push(`<li>評価帯域の端で1次光が伝搬しないため、写る範囲を算出できません。</li>`);
+  if (ok) notes.push(TR(`<li>センサーに写る範囲 <b>${r.lam_captured_lo.toFixed(0)}–${hi.toFixed(0)} nm</b> (評価帯域の ${(100 * r.band_captured_frac).toFixed(1)} %)</li>`,
+    `<li>Recorded on the sensor: <b>${r.lam_captured_lo.toFixed(0)}–${hi.toFixed(0)} nm</b> (${(100 * r.band_captured_frac).toFixed(1)} % of the band)</li>`));
+  else notes.push(TR(`<li>評価帯域の端で1次光が伝搬しないため、写る範囲を算出できません。</li>`, `<li>The 1st order does not propagate at the band edge, so the recorded range cannot be computed.</li>`));
   if (ok && hi < l2 - 1e-6) { bar += `<div class="cov-mark" style="left:${pos(hi)}%"></div>`;
-    notes.push(`<li>斜線部 <b>${hi.toFixed(0)}–${l2.toFixed(0)} nm</b> は${r.lam_cutoff_nm < l2 && hi >= r.lam_cutoff_nm - 1e-6 ? "回折光が伝搬しません" : "センサー右端の外"}</li>`); }
-  if (ok) notes.push(`<li>センサー右端に結像する波長 <b>${r.lam_at_edge_nm.toFixed(0)} nm</b></li>`);
-  if (r.lam_cutoff_nm && r.lam_cutoff_nm < l2) notes.push(`<li>1次光の伝搬限界 <b>${r.lam_cutoff_nm.toFixed(0)} nm</b></li>`);
-  if (lam2nd < l2) notes.push(`<li>2次光の重なり: 1次の <b>${lam2nd.toFixed(0)} nm</b> より長波長側に、${l1.toFixed(0)} nm 以降の2次光が同じ位置に重なります</li>`);
+    const noProp = r.lam_cutoff_nm < l2 && hi >= r.lam_cutoff_nm - 1e-6;
+    notes.push(TR(`<li>斜線部 <b>${hi.toFixed(0)}–${l2.toFixed(0)} nm</b> は${noProp ? "回折光が伝搬しません" : "センサー右端の外"}</li>`,
+      `<li>Hatched <b>${hi.toFixed(0)}–${l2.toFixed(0)} nm</b>: ${noProp ? "the diffracted light does not propagate" : "beyond the right edge of the sensor"}</li>`)); }
+  if (ok) notes.push(TR(`<li>センサー右端に結像する波長 <b>${r.lam_at_edge_nm.toFixed(0)} nm</b></li>`, `<li>Wavelength imaged at the sensor's right edge: <b>${r.lam_at_edge_nm.toFixed(0)} nm</b></li>`));
+  if (r.lam_cutoff_nm && r.lam_cutoff_nm < l2) notes.push(TR(`<li>1次光の伝搬限界 <b>${r.lam_cutoff_nm.toFixed(0)} nm</b></li>`, `<li>1st-order cutoff: <b>${r.lam_cutoff_nm.toFixed(0)} nm</b></li>`));
+  if (lam2nd < l2) notes.push(TR(`<li>2次光の重なり: 1次の <b>${lam2nd.toFixed(0)} nm</b> より長波長側に、${l1.toFixed(0)} nm 以降の2次光が同じ位置に重なります</li>`,
+    `<li>2nd-order overlap: beyond <b>${lam2nd.toFixed(0)} nm</b> in the 1st order, 2nd-order light from ${l1.toFixed(0)} nm onward falls at the same position</li>`));
   const meter = (label, frac, degv) => frac === null ? "" :
     `<div class="meter${frac > 1 ? " over" : ""}"><div class="meter-h"><span>${label}</span><b class="num">${(100 * frac).toFixed(1)} % <span style="font-weight:400;color:var(--muted)">(${degv.toFixed(2)}°)</span></b></div><div class="meter-t"><div style="width:${Math.min(100, Math.max(0, 100 * frac)).toFixed(1)}%"></div></div></div>`;
-  $("#cov").innerHTML = `<div><h3>評価帯域 ${l1.toFixed(0)}–${l2.toFixed(0)} nm のうちセンサーに写る範囲</h3><div class="cov-bar">${bar}</div>
+  $("#cov").innerHTML = `<div><h3>${TR(`評価帯域 ${l1.toFixed(0)}–${l2.toFixed(0)} nm のうちセンサーに写る範囲`, `Part of the band ${l1.toFixed(0)}–${l2.toFixed(0)} nm recorded on the sensor`)}</h3><div class="cov-bar">${bar}</div>
     <div class="cov-ends"><span>${l1.toFixed(0)} nm</span><span>${l2.toFixed(0)} nm</span></div><ul class="cov-notes">${notes.join("")}</ul></div>
-    <div><h3>水平視野 ${r.fov_h_deg.toFixed(2)}° に占める角度スパン</h3>${ok ? meter("1次スペクトルのみ", r.frac_spec_fov, r.span_spec_deg) + meter("0次〜1次 (λmax) 全体", r.frac_full_fov, r.span_full_deg)
-      + (r.frac_full_fov > 1 ? `<p class="hint">全体が 100 % を超えるため、0次と1次全体を同一視野には収められません。溝本数の少ないグレーティングか、より短焦点のレンズを検討してください。</p>` : "")
-      : `<p class="hint">評価帯域の端で1次光が伝搬しないため算出できません。</p>`}</div>`;
+    <div><h3>${TR(`水平視野 ${r.fov_h_deg.toFixed(2)}° に占める角度スパン`, `Angular span within the ${r.fov_h_deg.toFixed(2)}° horizontal FOV`)}</h3>${ok ? meter(TR("1次スペクトルのみ", "1st-order spectrum only"), r.frac_spec_fov, r.span_spec_deg) + meter(TR("0次〜1次 (λmax) 全体", "0th to 1st (λmax) total"), r.frac_full_fov, r.span_full_deg)
+      + (r.frac_full_fov > 1 ? `<p class="hint">${TR("全体が 100 % を超えるため、0次と1次全体を同一視野には収められません。溝本数の少ないグレーティングか、より短焦点のレンズを検討してください。", "The total exceeds 100 %, so the 0th order and the whole 1st order cannot fit in one field. Consider a grating with fewer grooves or a lens with a shorter focal length.")}</p>` : "")
+      : `<p class="hint">${TR("評価帯域の端で1次光が伝搬しないため算出できません。", "Cannot be computed because the 1st order does not propagate at the band edge.")}</p>`}</div>`;
 }
 
 /* ---------- タブ ---------- */
@@ -808,11 +843,11 @@ function renderTab() {
 function tabEff() {
   const panel = $("#panel");
   if (!$("#eff")) {
-    panel.innerHTML = `<div class="legend"><span><i style="border-color:var(--s1)"></i>1次 (m=1)</span><span><i style="border-color:var(--s0)"></i>0次 (m=0)</span>
-      <span><i class="dash" style="border-color:var(--s2)"></i>2次 (m=2)</span><span><i class="dot"></i>ブレーズ波長</span><span>│ 選択中の輝線</span><span><i class="blk"></i>分子バンド</span>
-      <button class="btn sm local-only" id="btnPngEff" style="margin-left:auto">PNG 保存</button></div>
+    panel.innerHTML = `<div class="legend"><span><i style="border-color:var(--s1)"></i>${TR("1次", "1st")} (m=1)</span><span><i style="border-color:var(--s0)"></i>${TR("0次", "0th")} (m=0)</span>
+      <span><i class="dash" style="border-color:var(--s2)"></i>${TR("2次", "2nd")} (m=2)</span><span><i class="dot"></i>${TR("ブレーズ波長", "Blaze wavelength")}</span><span>│ ${TR("選択中の輝線", "Selected lines")}</span><span><i class="blk"></i>${TR("分子バンド", "Molecular bands")}</span>
+      <button class="btn sm local-only" id="btnPngEff" style="margin-left:auto">${TR("PNG 保存", "Save PNG")}</button></div>
       <div class="chart" id="eff"><div id="effSvg"></div><div class="tip" id="effTip" hidden></div></div>
-      <p class="hint" style="margin-top:6px">sinc² のスカラー近似による相対効率です。絶対効率はメーカー公表の効率曲線で確認してください。</p>`;
+      <p class="hint" style="margin-top:6px">${TR("sinc² のスカラー近似による相対効率です。絶対効率はメーカー公表の効率曲線で確認してください。", "Relative efficiency from the scalar sinc² approximation. Check the absolute efficiency against the manufacturer's curves.")}</p>`;
     gateLocal();
     const b = $("#btnPngEff"); if (b) b.addEventListener("click", () => savePng($("#effSvg svg"), "meteor_spec_efficiency.png"));
     const host = $("#eff"), tip = $("#effTip");
@@ -822,7 +857,7 @@ function tabEff() {
       if (px < V.L || px > V.L + V.PW) { tip.hidden = true; if (g) g.setAttribute("visibility", "hidden"); return; }
       const lam = V.l1 + (px - V.L) / V.PW * (V.l2 - V.l1), bl = last.p.blaze_nm, ef = [0, 1, 2].map((m) => 100 * Core.blazeEff(m, lam, bl));
       if (g) { g.setAttribute("visibility", "visible"); g.setAttribute("transform", `translate(${px.toFixed(1)} 0)`); g.querySelectorAll("circle").forEach((c, i) => c.setAttribute("cy", V.Y(ef[i]).toFixed(1))); }
-      tip.innerHTML = `<b>${lam.toFixed(0)} nm</b><br><span class="k" style="background:var(--s1)"></span>1次 <b>${ef[1].toFixed(1)} %</b><br><span class="k" style="background:var(--s0)"></span>0次 <b>${ef[0].toFixed(1)} %</b><br><span class="k" style="background:var(--s2)"></span>2次 <b>${ef[2].toFixed(1)} %</b>`;
+      tip.innerHTML = `<b>${lam.toFixed(0)} nm</b><br><span class="k" style="background:var(--s1)"></span>${TR("1次", "1st")} <b>${ef[1].toFixed(1)} %</b><br><span class="k" style="background:var(--s0)"></span>${TR("0次", "0th")} <b>${ef[0].toFixed(1)} %</b><br><span class="k" style="background:var(--s2)"></span>${TR("2次", "2nd")} <b>${ef[2].toFixed(1)} %</b>`;
       tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = (px + 14 + tw > V.W ? px - tw - 14 : px + 14) + "px"; tip.style.top = (V.T + 4) + "px";
     });
     host.addEventListener("pointerleave", () => { tip.hidden = true; const g = $("#exh"); if (g) g.setAttribute("visibility", "hidden"); });
@@ -836,11 +871,11 @@ function tabEff() {
   for (const v of [0, 25, 50, 75, 100]) o += `<line x1="${L}" x2="${L + PW}" y1="${n1(Y(v))}" y2="${n1(Y(v))}" stroke="${c.ln}" stroke-width="1"/><text x="${L - 6}" y="${n1(Y(v) + 3.5)}" text-anchor="end">${v}</text>`;
   const st = niceStep(l2 - l1, W < 560 ? 5 : 9);
   for (let l = Math.ceil(l1 / st) * st; l <= l2 + 1e-9; l += st) o += `<line x1="${n1(X(l))}" x2="${n1(X(l))}" y1="${T + PH}" y2="${T + PH + 4}" stroke="${c.mu}"/><text x="${n1(X(l))}" y="${T + PH + 16}" text-anchor="middle">${l}</text>`;
-  o += `<text x="${L + PW}" y="${H - 5}" text-anchor="end">波長 [nm]</text><text x="11" y="${T + PH / 2}" text-anchor="middle" transform="rotate(-90 11 ${T + PH / 2})">相対効率 [%]</text>`;
+  o += `<text x="${L + PW}" y="${H - 5}" text-anchor="end">${TR("波長 [nm]", "Wavelength [nm]")}</text><text x="11" y="${T + PH / 2}" text-anchor="middle" transform="rotate(-90 11 ${T + PH / 2})">${TR("相対効率 [%]", "Relative efficiency [%]")}</text>`;
   METEOR_LINES.forEach(([name, lam, grp], i) => { if (state.lines[i] && lam >= l1 && lam <= l2) o += `<line x1="${n1(X(lam))}" x2="${n1(X(lam))}" y1="${T}" y2="${T + PH}" stroke="${GROUP_COLORS[grp] || c.fg}" stroke-width="1" opacity=".6"><title>${esc(name)} ${lam.toFixed(1)} nm</title></line>`; });
   if (p.blaze_nm >= l1 && p.blaze_nm <= l2) {
     const bx = X(p.blaze_nm), end = bx + 110 > L + PW;
-    o += `<line x1="${n1(bx)}" x2="${n1(bx)}" y1="${T}" y2="${T + PH}" stroke="${c.mu}" stroke-width="1.2" stroke-dasharray="2 3"/><text x="${n1(bx + (end ? -5 : 5))}" y="${T + 11}" text-anchor="${end ? "end" : "start"}" fill="${c.fg}" stroke="${c.card}" stroke-width="3" paint-order="stroke">ブレーズ波長 ${p.blaze_nm.toFixed(0)} nm</text>`;
+    o += `<line x1="${n1(bx)}" x2="${n1(bx)}" y1="${T}" y2="${T + PH}" stroke="${c.mu}" stroke-width="1.2" stroke-dasharray="2 3"/><text x="${n1(bx + (end ? -5 : 5))}" y="${T + 11}" text-anchor="${end ? "end" : "start"}" fill="${c.fg}" stroke="${c.card}" stroke-width="3" paint-order="stroke">${TR("ブレーズ波長", "Blaze λ")} ${p.blaze_nm.toFixed(0)} nm</text>`;
   }
   const ends = [];
   for (const m of [0, 2, 1]) {
@@ -852,7 +887,7 @@ function tabEff() {
   ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].ly = (ends[i - 1].ly ?? ends[i - 1].y) + 13;
   for (const e of ends) o += `<circle cx="${n1(L + PW)}" cy="${n1(e.y)}" r="3.5" fill="${c.s[e.m]}" stroke="${c.card}" stroke-width="1.5"/><text x="${L + PW + 8}" y="${n1((e.ly ?? e.y) + 4)}" fill="${c.fg}" font-size="11.5">m=${e.m}</text>`;
   o += `<g id="exh" visibility="hidden"><line x1="0" x2="0" y1="${T}" y2="${T + PH}" stroke="${c.fg}" stroke-width="1" opacity=".5"/>` + [0, 1, 2].map((m) => `<circle cx="0" cy="0" r="4" fill="${c.s[m]}" stroke="${c.card}" stroke-width="2"/>`).join("") + `</g>`;
-  $("#effSvg").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FONT}' font-size="11" fill="${c.mu}" role="img" aria-label="回折次数ごとのブレーズ効率曲線">${o}</svg>`;
+  $("#effSvg").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FONT}' font-size="11" fill="${c.mu}" role="img" aria-label="${TR("回折次数ごとのブレーズ効率曲線", "Blaze efficiency curves by diffraction order")}">${o}</svg>`;
 }
 
 function lineRows() {
@@ -869,17 +904,19 @@ function lineRows() {
 }
 function tabLines() {
   const { p, r } = last, rows = lineRows(), st = (c, t) => `<span class="st ${c}">${t}</span>`;
-  let h = `<p class="hint" style="margin:0 0 8px">左のレールで選択中の輝線が、現在の0次位置 (${sg(p.x0_frac)}) でセンサーのどこに写るかを一覧します。隣線との間隔が 2 px 未満の組は 2 画素サンプリングでは分離できません。</p>`;
-  if (!rows.length) h += `<div class="empty">輝線が選択されていません。左の「流星スペクトル輝線」で表示する輝線を選んでください。</div>`;
+  let h = `<p class="hint" style="margin:0 0 8px">${TR(`左のレールで選択中の輝線が、現在の0次位置 (${sg(p.x0_frac)}) でセンサーのどこに写るかを一覧します。隣線との間隔が 2 px 未満の組は 2 画素サンプリングでは分離できません。`,
+    `Lists where the lines selected in the left rail fall on the sensor with the current 0th-order position (${sg(p.x0_frac)}). Pairs closer than 2 px cannot be separated with 2-pixel sampling.`)}</p>`;
+  if (!rows.length) h += `<div class="empty">${TR("輝線が選択されていません。左の「流星スペクトル輝線」で表示する輝線を選んでください。", "No lines are selected. Choose lines under “Meteor emission lines” on the left.")}</div>`;
   else {
-    h += `<div class="scroll"><table><thead><tr><th>輝線</th><th>波長 [nm]</th><th>位置 [mm]</th><th>画素列 [px]</th><th>分散 [nm/px]</th><th>1次効率 [%]</th><th>隣線との間隔 [px]</th><th>判定</th></tr></thead><tbody>`;
+    h += `<div class="scroll"><table><thead><tr>${TR(["輝線", "波長 [nm]", "位置 [mm]", "画素列 [px]", "分散 [nm/px]", "1次効率 [%]", "隣線との間隔 [px]", "判定"],
+      ["Line", "Wavelength [nm]", "Position [mm]", "Column [px]", "Dispersion [nm/px]", "1st-order eff. [%]", "Gap to neighbour [px]", "Status"]).map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>`;
     for (const q of rows) {
       let s;
-      if (q.th === null) s = st("crit", "× 伝搬不可");
-      else if (!q.on) s = st("warn", "! センサー外");
-      else if (!q.inBand) s = st("mute", "– 評価範囲外");
-      else if (q.gap < 2) s = st("warn", "! 隣線と分離不可");
-      else s = st("good", "✓ センサー内");
+      if (q.th === null) s = st("crit", TR("× 伝搬不可", "× No propagation"));
+      else if (!q.on) s = st("warn", TR("! センサー外", "! Off sensor"));
+      else if (!q.inBand) s = st("mute", TR("– 評価範囲外", "– Outside eval. band"));
+      else if (q.gap < 2) s = st("warn", TR("! 隣線と分離不可", "! Not separable from neighbour"));
+      else s = st("good", TR("✓ センサー内", "✓ On sensor"));
       h += `<tr class="${q.th !== null && q.on ? "" : "dim"}"><td><span class="sw" style="background:${GROUP_COLORS[q.grp] || "#888"}"></span> ${RANK[q.rank]} ${esc(q.name)}</td><td class="num">${q.lam.toFixed(1)}</td>`
         + (q.th === null ? `<td class="num">—</td><td class="num">—</td><td class="num">—</td>` : `<td class="num">${sg(q.x)}</td><td class="num">${q.on ? q.col.toFixed(0) : "—"}</td><td class="num">${q.disp.toFixed(3)}</td>`)
         + `<td class="num">${(100 * q.eff).toFixed(0)}</td><td class="num">${q.gap === undefined || !isFinite(q.gap) ? "—" : q.gap.toFixed(1)}</td><td class="l">${s}</td></tr>`;
@@ -890,71 +927,77 @@ function tabLines() {
   MOLECULAR_BANDS.forEach(([name, la, lb], j) => {
     if (!state.bands[j]) return;
     const ta = Core.gratingAngle(1, p.g_per_mm, la, alpha), tb = Core.gratingAngle(1, p.g_per_mm, lb, alpha);
-    let pos = "—", s = st("crit", "× 伝搬不可");
+    let pos = "—", s = st("crit", TR("× 伝搬不可", "× No propagation"));
     if (ta !== null && tb !== null) {
       const xa = p.f_mm * Math.tan(ta), xb = p.f_mm * Math.tan(tb), hw = r.sensor_w_mm / 2;
-      pos = `${sg(xa)} 〜 ${sg(xb)}`;
-      s = xb <= hw && xa >= -hw ? st("good", "✓ センサー内") : xa > hw || xb < -hw ? st("warn", "! センサー外") : st("warn", "! 一部センサー外");
+      pos = `${sg(xa)}${TR(" 〜 ", " – ")}${sg(xb)}`;
+      s = xb <= hw && xa >= -hw ? st("good", TR("✓ センサー内", "✓ On sensor")) : xa > hw || xb < -hw ? st("warn", TR("! センサー外", "! Off sensor")) : st("warn", TR("! 一部センサー外", "! Partly off sensor"));
     }
     bandRows.push(`<tr><td><span class="sw" style="background:var(--band)"></span> ${esc(name)}</td><td class="num">${la.toFixed(0)}–${lb.toFixed(0)}</td><td class="num">${pos}</td><td class="l">${s}</td></tr>`);
   });
-  if (bandRows.length) h += `<div class="scroll" style="margin-top:14px"><table><thead><tr><th>分子バンド</th><th>波長範囲 [nm]</th><th>位置 [mm]</th><th>判定</th></tr></thead><tbody>${bandRows.join("")}</tbody></table></div>`;
+  if (bandRows.length) h += `<div class="scroll" style="margin-top:14px"><table><thead><tr>${TR(["分子バンド", "波長範囲 [nm]", "位置 [mm]", "判定"], ["Molecular band", "Range [nm]", "Position [mm]", "Status"]).map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>${bandRows.join("")}</tbody></table></div>`;
   $("#panel").innerHTML = h;
 }
 
-function reportText() { return "流星撮像・分光観測システム設計レポート\n" + "=".repeat(50) + "\n" + Core.buildReport(last.p, last.r); }
+function reportText() { return TR("流星撮像・分光観測システム設計レポート", "Meteor Imaging & Spectroscopy System Design Report") + "\n" + "=".repeat(50) + "\n" + Core.buildReport(last.p, last.r, LANG); }
 function tabReport() {
-  $("#panel").innerHTML = `<div class="rowbtns" style="margin-bottom:8px"><button class="btn sm" id="btnCopyRep">レポートをコピー</button><button class="btn sm local-only" id="btnSaveRep">レポート保存 (.txt)</button></div>
-    <pre class="report" id="repPre">${esc(Core.buildReport(last.p, last.r))}</pre>
-    <ul class="notes"><li>表示は「0次像がスライダー位置に写った流星」に対する評価です。流星の出現位置が変わるとスペクトルの位置と長さも変わります。</li>
-    <li>分散方向はセンサー水平方向と仮定しています。歪曲収差・周辺減光・非点収差は考慮していません。</li>
-    <li>2 画素サンプリングの R は上限値です。実際の分解能は輝跡幅 (シーイング、デフォーカス、移動によるブレ) で下がります。</li>
-    <li>プリセットのセンサー諸元とグレーティング設計波長は代表値です。実機の仕様書で確認してください。</li></ul>`;
+  const notes = TR(["表示は「0次像がスライダー位置に写った流星」に対する評価です。流星の出現位置が変わるとスペクトルの位置と長さも変わります。",
+    "分散方向はセンサー水平方向と仮定しています。歪曲収差・周辺減光・非点収差は考慮していません。",
+    "2 画素サンプリングの R は上限値です。実際の分解能は輝跡幅 (シーイング、デフォーカス、移動によるブレ) で下がります。",
+    "プリセットのセンサー諸元とグレーティング設計波長は代表値です。実機の仕様書で確認してください。"],
+   ["Results are for a meteor whose 0th-order image falls at the slider position. If the meteor appears elsewhere, the position and length of the spectrum change.",
+    "Dispersion is assumed to run along the sensor's horizontal axis. Distortion, vignetting and astigmatism are not included.",
+    "The 2-pixel R is an upper limit. The actual resolution is lower because of the trail width (seeing, defocus, motion blur).",
+    "Preset sensor specifications and grating design wavelengths are typical values. Check them against the actual datasheets."]);
+  $("#panel").innerHTML = `<div class="rowbtns" style="margin-bottom:8px"><button class="btn sm" id="btnCopyRep">${TR("レポートをコピー", "Copy report")}</button><button class="btn sm local-only" id="btnSaveRep">${TR("レポート保存 (.txt)", "Save report (.txt)")}</button></div>
+    <pre class="report" id="repPre">${esc(Core.buildReport(last.p, last.r, LANG))}</pre>
+    <ul class="notes">${notes.map((t) => `<li>${t}</li>`).join("")}</ul>`;
   gateLocal();
   $("#btnCopyRep").addEventListener("click", () => copyText(reportText(), $("#repPre")));
   const b = $("#btnSaveRep"); if (b) b.addEventListener("click", () => download("meteor_spec_report.txt", new Blob([reportText()], { type: "text/plain;charset=utf-8" })));
 }
 
 function scenarioName(p) {
-  const short = (presets, keys) => { const n = (presets.find(([, v]) => v && keys.every((k, i) => Math.abs(p[k] - v[i]) < 1e-9)) || [null])[0]; return n ? n.split(" (")[0].replace(/\s+/g, " ") : null; };
-  return [short(Core.SENSOR_PRESETS, ["pix_um", "nx", "ny"]) || `${p.nx}×${p.ny} px / ${p.pix_um} µm`, `${fmtNum(p.f_mm)} mm F${fmtNum(p.fnum)}`, `${fmtNum(p.g_per_mm)} 本/mm`, `0次 ${sg(p.x0_frac)}`].join(" · ");
+  const short = (presets, keys) => { const n = (presets.find(([, v]) => v && keys.every((k, i) => Math.abs(p[k] - v[i]) < 1e-9)) || [null])[0]; return n ? presetLabel(n).split(" (")[0].replace(/\s+/g, " ") : null; };
+  return [short(Core.SENSOR_PRESETS, ["pix_um", "nx", "ny"]) || `${p.nx}×${p.ny} px / ${p.pix_um} µm`, `${fmtNum(p.f_mm)} mm F${fmtNum(p.fnum)}`, `${fmtNum(p.g_per_mm)} ${unitT("本/mm")}`, `${TR("0次", "0th")} ${sg(p.x0_frac)}`].join(" · ");
 }
 function addScenario() {
   if (!last) return;
   state.scenarios.push({ name: scenarioName(last.p), p: { ...last.p } });
-  state.tab = "cmp"; renderTab(); save(); toast("比較表に追加しました");
+  state.tab = "cmp"; renderTab(); save(); toast(TR("比較表に追加しました", "Added to the comparison table"));
 }
 $("#btnAddCmp").addEventListener("click", addScenario);
 function tabCmp() {
   const row = (name, p, act, cur) => {
     const r = Core.compute(p), d = r.dispersion_nm_per_px[500];
-    const s = r.frac_spec_fov === null ? `<span class="st crit">× 伝搬不可</span>` : r.fits_on_sensor ? `<span class="st good">✓ センサー内</span>` : `<span class="st warn">! 一部センサー外</span>`;
-    return `<tr><td>${cur ? "<b>現在の構成</b><br>" : ""}<span style="white-space:normal">${esc(name)}</span></td><td class="num">${r.fov_h_deg.toFixed(1)}° × ${r.fov_v_deg.toFixed(1)}°</td><td class="num">${r.scale_arcsec.toFixed(1)}</td>
+    const s = r.frac_spec_fov === null ? `<span class="st crit">${TR("× 伝搬不可", "× No propagation")}</span>` : r.fits_on_sensor ? `<span class="st good">${TR("✓ センサー内", "✓ On sensor")}</span>` : `<span class="st warn">${TR("! 一部センサー外", "! Partly off sensor")}</span>`;
+    return `<tr><td>${cur ? `<b>${TR("現在の構成", "Current setup")}</b><br>` : ""}<span style="white-space:normal">${esc(name)}</span></td><td class="num">${r.fov_h_deg.toFixed(1)}° × ${r.fov_v_deg.toFixed(1)}°</td><td class="num">${r.scale_arcsec.toFixed(1)}</td>
       <td class="num">${d ? d.toFixed(3) : "—"}</td><td class="num">${r.R_2px_550 ? r.R_2px_550.toFixed(0) : "—"}</td><td class="num">${r.spec_len_px === null ? "—" : r.spec_len_px.toFixed(0)}</td>
       <td class="num">${(100 * r.band_captured_frac).toFixed(1)}</td><td class="num">${(100 * r.eff_1st_at_center).toFixed(0)}</td><td class="l">${s}</td><td class="l">${act}</td></tr>`;
   };
-  let h = `<p class="hint" style="margin:0 0 8px">機材の組み合わせを保存して、同じ指標で横並びに比べられます。「適用」で保存した構成を入力欄に戻します。</p>
-    <div class="scroll"><table><thead><tr><th>構成</th><th>視野角 水平×垂直</th><th>秒角/px</th><th>nm/px (500 nm)</th><th>R (550 nm)</th><th>1次長 [px]</th><th>捕捉率 [%]</th><th>1次効率 [%]</th><th>収まり</th><th></th></tr></thead><tbody>`;
-  h += row(scenarioName(last.p), last.p, `<button class="btn sm" data-cmp="add">＋ 追加</button>`, true);
-  state.scenarios.forEach((c, i) => { h += row(c.name, c.p, `<button class="btn sm" data-cmp="use" data-i="${i}">適用</button> <button class="btn sm" data-cmp="del" data-i="${i}" aria-label="この構成を削除">削除</button>`, false); });
+  let h = `<p class="hint" style="margin:0 0 8px">${TR("機材の組み合わせを保存して、同じ指標で横並びに比べられます。「適用」で保存した構成を入力欄に戻します。", "Save equipment combinations and compare them side by side on the same metrics. “Apply” loads a saved setup back into the inputs.")}</p>
+    <div class="scroll"><table><thead><tr>${TR(["構成", "視野角 水平×垂直", "秒角/px", "nm/px (500 nm)", "R (550 nm)", "1次長 [px]", "捕捉率 [%]", "1次効率 [%]", "収まり", ""],
+      ["Setup", "FOV H × V", "arcsec/px", "nm/px (500 nm)", "R (550 nm)", "1st length [px]", "Captured [%]", "1st eff. [%]", "Fit", ""]).map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>`;
+  h += row(scenarioName(last.p), last.p, `<button class="btn sm" data-cmp="add">${TR("＋ 追加", "＋ Add")}</button>`, true);
+  state.scenarios.forEach((c, i) => { h += row(c.name, c.p, `<button class="btn sm" data-cmp="use" data-i="${i}">${TR("適用", "Apply")}</button> <button class="btn sm" data-cmp="del" data-i="${i}" aria-label="${TR("この構成を削除", "Delete this setup")}">${TR("削除", "Delete")}</button>`, false); });
   h += `</tbody></table></div>`;
-  if (!state.scenarios.length) h += `<div class="empty">まだ比較対象がありません。機材を変える前に「＋ 追加」で現在の構成を残しておくと、変更後の構成と比べられます。</div>`;
+  if (!state.scenarios.length) h += `<div class="empty">${TR("まだ比較対象がありません。機材を変える前に「＋ 追加」で現在の構成を残しておくと、変更後の構成と比べられます。", "Nothing to compare yet. Use “＋ Add” to keep the current setup before changing the equipment, then compare it with the new one.")}</div>`;
   const panel = $("#panel"); panel.innerHTML = h;
   panel.querySelectorAll("[data-cmp]").forEach((b) => b.addEventListener("click", () => {
     const i = +b.dataset.i, a = b.dataset.cmp;
     if (a === "add") return addScenario();
     if (a === "del") { state.scenarios.splice(i, 1); renderTab(); save(); return; }
-    const c = state.scenarios[i]; for (const k of Object.keys(DEFAULT_V)) state.v[k] = c.p[k]; state.x0 = c.p.x0_frac; update(); toast("構成を適用しました");
+    const c = state.scenarios[i]; for (const k of Object.keys(DEFAULT_V)) state.v[k] = c.p[k]; state.x0 = c.p.x0_frac; update(); toast(TR("構成を適用しました", "Setup applied"));
   }));
 }
 
 /* ---------- 保存・読込・テーマ ---------- */
 let toastT = 0;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
-function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast(`${name} を保存しました`); }
+function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast(TR(`${name} を保存しました`, `Saved ${name}`)); }
 function copyText(text, fallbackEl) {
-  const sel = () => { const rg = document.createRange(); rg.selectNodeContents(fallbackEl); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); toast("コピーできないため全文を選択しました。Ctrl/⌘+C でコピーしてください"); };
-  try { navigator.clipboard.writeText(text).then(() => toast("コピーしました"), sel); } catch (e) { sel(); }
+  const sel = () => { const rg = document.createRange(); rg.selectNodeContents(fallbackEl); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); toast(TR("コピーできないため全文を選択しました。Ctrl/⌘+C でコピーしてください", "Could not copy, so the whole text is selected. Press Ctrl/⌘+C to copy")); };
+  try { navigator.clipboard.writeText(text).then(() => toast(TR("コピーしました", "Copied")), sel); } catch (e) { sel(); }
 }
 function savePng(svg, name) {
   if (!svg) return;
@@ -965,25 +1008,50 @@ function savePng(svg, name) {
 function gateLocal() { document.querySelectorAll(".local-only").forEach((el) => { el.hidden = !isLocal; }); }
 $("#btnPngStage").addEventListener("click", () => savePng($("#stageSvg svg"), "meteor_spec_layout.png"));
 $("#btnFit").addEventListener("click", () => { state.fitAll = !state.fitAll; update(); });
-$("#btnReset").addEventListener("click", () => { Object.assign(state, defaults()); update(); toast("初期値に戻しました"); });
+$("#btnReset").addEventListener("click", () => { Object.assign(state, defaults()); update(); toast(TR("初期値に戻しました", "Reset to defaults")); });
 $("#btnSave").addEventListener("click", () => download("meteor_spec_config.json", new Blob([JSON.stringify({ app: "meteor-spec-planner", version: 1, v: state.v, x0: state.x0, lines: state.lines, bands: state.bands }, null, 2)], { type: "application/json" })));
 $("#btnLoad").addEventListener("click", () => $("#fileIn").click());
 $("#fileIn").addEventListener("change", (e) => {
   const f = e.target.files[0]; if (!f) return;
   const rd = new FileReader();
-  rd.onload = () => { try { const s = JSON.parse(rd.result); if (!s || s.app !== "meteor-spec-planner") throw 0; applyConfig(s, false); update(); toast("構成を読み込みました"); } catch (err) { toast("このファイルは読み込めません。「構成を保存」で作った .json を選んでください"); } };
+  rd.onload = () => { try { const s = JSON.parse(rd.result); if (!s || s.app !== "meteor-spec-planner") throw 0; applyConfig(s, false); update(); toast(TR("構成を読み込みました", "Setup loaded")); } catch (err) { toast(TR("このファイルは読み込めません。「構成を保存」で作った .json を選んでください", "This file cannot be loaded. Choose a .json made with “Save setup”.")); } };
   rd.readAsText(f); e.target.value = "";
 });
 function applyTheme() {
   if (isLocal) { if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; }
-  $("#btnTheme").textContent = "テーマ: " + ({ light: "ライト", dark: "ダーク" }[state.theme] || "自動");
+  $("#btnTheme").textContent = TR("テーマ: ", "Theme: ") + (TR({ light: "ライト", dark: "ダーク" }, { light: "Light", dark: "Dark" })[state.theme] || TR("自動", "Auto"));
 }
+
+/* ---------- 言語の切り替え ---------- */
+// 最初から HTML に書いてある文字は data-en (英語) を持たせ、もとの日本語は要素に控えておく
+function applyStatic() {
+  document.querySelectorAll("[data-en]").forEach((el) => { if (el.dataset.ja === undefined) el.dataset.ja = el.innerHTML; el.innerHTML = LANG === "en" ? el.dataset.en : el.dataset.ja; });
+  for (const [a, en, ja] of [["title", "enTitle", "jaTitle"], ["aria-label", "enAriaLabel", "jaAriaLabel"]])
+    document.querySelectorAll(`[data-en-${a}]`).forEach((el) => { if (el.dataset[ja] === undefined) el.dataset[ja] = el.getAttribute(a); el.setAttribute(a, LANG === "en" ? el.dataset[en] : el.dataset[ja]); });
+}
+function langChrome() {
+  document.documentElement.lang = LANG;
+  document.title = TR("分光観測プランナー", "Spectroscopic Observation Planner");
+  const b = $("#btnLang"); b.textContent = TR("English", "日本語"); b.lang = TR("en", "ja");
+}
+function applyLang() {
+  applyStatic(); langChrome(); paramLabels();
+  fillOptions("#selSensor", Core.SENSOR_PRESETS); fillOptions("#selLens", Core.LENS_PRESETS); fillOptions("#selGrat", Core.GRATING_PRESETS);
+  applyTheme();
+}
+$("#btnLang").addEventListener("click", () => {
+  LANG = LANG === "en" ? "ja" : "en";
+  try { localStorage.setItem(LKEY, LANG); } catch (e) { /* 保存できなくても切り替える */ }
+  // アドレスに ?lang= があれば合わせて書き換える (再読み込みや共有で同じ言語になるように)
+  try { const u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.set("lang", LANG); history.replaceState(null, "", u); } } catch (e) { /* noop */ }
+  applyLang(); $("#panel").innerHTML = ""; update();
+});
 $("#btnTheme").addEventListener("click", () => { state.theme = state.theme === null ? "light" : state.theme === "light" ? "dark" : null; applyTheme(); if (last) renderTab(); save(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (last) renderTab(); });
 new MutationObserver(() => { if (last) renderTab(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 let rq = 0;
 new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => { if (last && !dragging) { renderStage(); if (state.tab === "eff") tabEff(); } }); }).observe($("#stage"));
-gateLocal(); applyTheme(); update();
+gateLocal(); applyLang(); update();
 })();
 </script>

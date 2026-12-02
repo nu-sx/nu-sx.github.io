@@ -18,6 +18,7 @@ meteor_spec_designer.py をもとに、Web 版 (meteor_spec_planner.html) と
 
 起動方法:
     python spec_planner.py
+    python spec_planner.py --lang en    # 英語表示で起動 (画面左上でも切替可)
     python spec_planner.py --selftest   # 計算ロジックの自己検証のみ
 
 作成: 2026-07 (Shinsuke Abe)
@@ -202,6 +203,30 @@ GRATING_PRESETS = {
     "Star Analyser SA-200 (200 本/mm)":                  (200.0, 550.0),
     "カスタム (手動入力)":                                None,
 }
+
+
+# ---------------------------------------------------------------------------
+# 表示言語 (ja / en)
+# ---------------------------------------------------------------------------
+LANGS = {"ja": "日本語", "en": "English"}
+
+# プリセット名の英語表記 (辞書キーは日本語のまま。表示だけ置き換える)
+_PRESET_EN = [
+    ("カスタム (手動入力)", "Custom (manual entry)"),
+    ("フルサイズ", "full frame"),
+    ("広角 ", "Wide "),
+    ("本/mm", "gr/mm"),
+]
+
+
+def preset_label(key, lang):
+    """プリセット辞書のキーを表示言語に合わせた表示名にする。"""
+    if lang != "en":
+        return key
+    s = key
+    for ja, en in _PRESET_EN:
+        s = s.replace(ja, en)
+    return s
 
 
 # ---------------------------------------------------------------------------
@@ -484,7 +509,13 @@ def setup_japanese_font():
     return False
 
 
-def run_gui():
+def run_gui(lang="ja", state=None):
+    """GUI を起動する。
+
+    lang  : 表示言語 "ja" / "en"
+    state : 言語切替時に引き継ぐ入力状態 (capture_state() の戻り値)
+    戻り値: 言語切替で閉じたときは (新しい lang, state)、通常終了は None。
+    """
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox
     import matplotlib
@@ -493,12 +524,17 @@ def run_gui():
     from matplotlib.figure import Figure
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
-    # 日本語フォントが無い環境ではプロット内ラベルを英語にフォールバック
-    L = (lambda ja, en: ja if jp_font else en)
+    # T: 画面・レポートの文言。lang に従う。
+    # L: プロット内の文言。日本語フォントが無い環境では英語にフォールバック。
+    T = (lambda ja, en: en if lang == "en" else ja)
+    L = (lambda ja, en: ja if (lang != "en" and jp_font) else en)
+    state = state or {}
+    restart = {}
 
     root = tk.Tk()
-    root.title("分光観測プランナー  (Spectroscopic Observation Planner)")
-    root.geometry("1420x860")
+    root.title(T("分光観測プランナー  (Spectroscopic Observation Planner)",
+                 "Spectroscopic Observation Planner"))
+    root.geometry(state.get("geometry", "1420x860"))
 
     # ---------------- 左: 入力パネル (縦スクロール可能) ----------------
     # マウスホイール処理 (Windows/macOS の <MouseWheel>, Linux の Button-4/5)。
@@ -594,72 +630,111 @@ def run_gui():
         v.trace_add("write", on_var)
         return e
 
+    def preset_combo(parent, presets, default_key, state_key):
+        """プリセット選択用コンボボックス。表示名は言語に合わせ、
+        選択中のキー (日本語の辞書キー) は get_key() で取り出す。"""
+        labels = {preset_label(k, lang): k for k in presets}
+        cb = ttk.Combobox(parent, values=list(labels.keys()),
+                          state="readonly", width=34)
+        cb.set(preset_label(state.get(state_key, default_key), lang))
+        cb.grid(row=0, column=0, columnspan=3, sticky="we", pady=2)
+        cb.get_key = lambda: labels.get(cb.get())
+        return cb
+
+    # --- 表示言語 ---
+    flang = ttk.Frame(left)
+    flang.pack(fill=tk.X, pady=(0, 3))
+    ttk.Label(flang, text="言語 / Language:").pack(side=tk.LEFT)
+    lang_cb = ttk.Combobox(flang, values=list(LANGS.values()),
+                           state="readonly", width=10)
+    lang_cb.set(LANGS.get(lang, LANGS["ja"]))
+    lang_cb.pack(side=tk.LEFT, padx=4)
+
+    def on_lang(_=None):
+        new = next(k for k, v in LANGS.items() if v == lang_cb.get())
+        if new == lang:
+            return
+        # 入力状態を保存して画面を作り直す (run_gui を新しい言語で再実行)
+        restart["lang"] = new
+        restart["state"] = capture_state()
+        root.destroy()
+    lang_cb.bind("<<ComboboxSelected>>", on_lang)
+
     # --- センサー ---
-    fs = ttk.LabelFrame(left, text=" センサー ", padding=6)
+    fs = ttk.LabelFrame(left, text=T(" センサー ", " Sensor "), padding=6)
     fs.pack(fill=tk.X, pady=3)
-    sensor_cb = ttk.Combobox(fs, values=list(SENSOR_PRESETS.keys()),
-                             state="readonly", width=34)
-    sensor_cb.set("ZWO ASI294MM Pro (IMX492, 4/3)")
-    sensor_cb.grid(row=0, column=0, columnspan=3, sticky="we", pady=2)
-    add_param(fs, 1, "画素サイズ [µm]", "pix_um", 4.63, 1.0, 12.0, 0.01)
-    add_param(fs, 2, "横画素数", "nx", 4144, 512, 12000, 1, is_int=True)
-    add_param(fs, 3, "縦画素数", "ny", 2822, 512, 9000, 1, is_int=True)
+    sensor_cb = preset_combo(fs, SENSOR_PRESETS,
+                             "ZWO ASI294MM Pro (IMX492, 4/3)", "sensor")
+    add_param(fs, 1, T("画素サイズ [µm]", "Pixel size [µm]"),
+              "pix_um", 4.63, 1.0, 12.0, 0.01)
+    add_param(fs, 2, T("横画素数", "Pixels (H)"),
+              "nx", 4144, 512, 12000, 1, is_int=True)
+    add_param(fs, 3, T("縦画素数", "Pixels (V)"),
+              "ny", 2822, 512, 9000, 1, is_int=True)
     sensor_size_lbl = ttk.Label(fs, text="", foreground="#555")
     sensor_size_lbl.grid(row=4, column=0, columnspan=3, sticky="w")
 
     def on_sensor(_=None):
-        v = SENSOR_PRESETS.get(sensor_cb.get())
+        v = SENSOR_PRESETS.get(sensor_cb.get_key())
         if v:
             vars_["pix_um"].set(v[0]); vars_["nx"].set(v[1]); vars_["ny"].set(v[2])
         update()
     sensor_cb.bind("<<ComboboxSelected>>", on_sensor)
 
     # --- レンズ ---
-    fl = ttk.LabelFrame(left, text=" レンズ ", padding=6)
+    fl = ttk.LabelFrame(left, text=T(" レンズ ", " Lens "), padding=6)
     fl.pack(fill=tk.X, pady=3)
-    lens_cb = ttk.Combobox(fl, values=list(LENS_PRESETS.keys()),
-                           state="readonly", width=34)
-    lens_cb.set("50 mm F1.2")
-    lens_cb.grid(row=0, column=0, columnspan=3, sticky="we", pady=2)
-    add_param(fl, 1, "焦点距離 [mm]", "f_mm", 50.0, 2.0, 300.0, 0.5)
-    add_param(fl, 2, "F値", "fnum", 1.2, 0.8, 22.0, 0.1)
+    lens_cb = preset_combo(fl, LENS_PRESETS, "50 mm F1.2", "lens")
+    add_param(fl, 1, T("焦点距離 [mm]", "Focal length [mm]"),
+              "f_mm", 50.0, 2.0, 300.0, 0.5)
+    add_param(fl, 2, T("F値", "F-number"), "fnum", 1.2, 0.8, 22.0, 0.1)
 
     def on_lens(_=None):
-        v = LENS_PRESETS.get(lens_cb.get())
+        v = LENS_PRESETS.get(lens_cb.get_key())
         if v:
             vars_["f_mm"].set(v[0]); vars_["fnum"].set(v[1])
         update()
     lens_cb.bind("<<ComboboxSelected>>", on_lens)
 
     # --- グレーティング ---
-    fg = ttk.LabelFrame(left, text=" 透過型グレーティング (対物) ", padding=6)
+    fg = ttk.LabelFrame(left, text=T(" 透過型グレーティング (対物) ",
+                                     " Transmission grating (objective) "),
+                        padding=6)
     fg.pack(fill=tk.X, pady=3)
-    grat_cb = ttk.Combobox(fg, values=list(GRATING_PRESETS.keys()),
-                           state="readonly", width=34)
-    grat_cb.set("Edmund #49-583  300 本/mm 17.5° (50×50 mm)")
-    grat_cb.grid(row=0, column=0, columnspan=3, sticky="we", pady=2)
-    add_param(fg, 1, "溝本数 [本/mm]", "g_per_mm", 300.0, 10, 1200, 1)
-    add_param(fg, 2, "設計(ブレーズ)波長 [nm]", "blaze_nm", 560.0, 300, 1000, 1)
-    add_param(fg, 3, "評価波長 下限 [nm]", "lam_min_nm", 300.0, 200, 900, 5)
-    add_param(fg, 4, "評価波長 上限 [nm]", "lam_max_nm", 1000.0, 400, 1200, 5)
+    grat_cb = preset_combo(fg, GRATING_PRESETS,
+                           "Edmund #49-583  300 本/mm 17.5° (50×50 mm)",
+                           "grating")
+    add_param(fg, 1, T("溝本数 [本/mm]", "Groove density [gr/mm]"),
+              "g_per_mm", 300.0, 10, 1200, 1)
+    add_param(fg, 2, T("設計(ブレーズ)波長 [nm]", "Design (blaze) λ [nm]"),
+              "blaze_nm", 560.0, 300, 1000, 1)
+    add_param(fg, 3, T("評価波長 下限 [nm]", "Eval. λ min [nm]"),
+              "lam_min_nm", 300.0, 200, 900, 5)
+    add_param(fg, 4, T("評価波長 上限 [nm]", "Eval. λ max [nm]"),
+              "lam_max_nm", 1000.0, 400, 1200, 5)
 
     def on_grat(_=None):
-        v = GRATING_PRESETS.get(grat_cb.get())
+        v = GRATING_PRESETS.get(grat_cb.get_key())
         if v:
             vars_["g_per_mm"].set(v[0]); vars_["blaze_nm"].set(v[1])
         update()
     grat_cb.bind("<<ComboboxSelected>>", on_grat)
 
     # --- 配置 ---
-    fp = ttk.LabelFrame(left, text=" 配置 (0次像の水平位置) ", padding=6)
+    fp = ttk.LabelFrame(left, text=T(" 配置 (0次像の水平位置) ",
+                                     " Layout (0th-order horizontal position) "),
+                        padding=6)
     fp.pack(fill=tk.X, pady=3)
-    x0_var = tk.DoubleVar(value=0.0)
-    x0_lbl = ttk.Label(fp, text="0次位置: 中心 (0.00)")
+    x0_var = tk.DoubleVar(value=state.get("x0", 0.0))
+    x0_lbl = ttk.Label(fp, text=T("0次位置: 中心 (0.00)",
+                                  "0th-order position: center (0.00)"))
     x0_lbl.pack(anchor="w")
     x0_scale = ttk.Scale(fp, from_=-0.95, to=0.95, variable=x0_var,
                          command=lambda _v: update())
     x0_scale.pack(fill=tk.X)
-    ttk.Label(fp, text="−1=左端, 0=中心, +1=右端 (分散は右向き)",
+    ttk.Label(fp, text=T("−1=左端, 0=中心, +1=右端 (分散は右向き)",
+                         "−1=left edge, 0=center, +1=right edge "
+                         "(dispersion to the right)"),
               foreground="#555").pack(anchor="w")
 
     def apply_recommended():
@@ -667,29 +742,36 @@ def run_gui():
         if rr and rr.get("recommend_x0_frac") is not None:
             x0_var.set(rr["recommend_x0_frac"])
             update()
-    ttk.Button(fp, text="推奨位置に設定 (0次+1次を中央配置)",
+    ttk.Button(fp, text=T("推奨位置に設定 (0次+1次を中央配置)",
+                          "Set recommended (center 0th + 1st)"),
                command=apply_recommended).pack(fill=tk.X, pady=2)
 
     # --- 流星輝線の表示選択 ---
-    fline = ttk.LabelFrame(left, text=" 流星スペクトル輝線 (On/Off) ", padding=6)
+    fline = ttk.LabelFrame(left, text=T(" 流星スペクトル輝線 (On/Off) ",
+                                        " Meteor emission lines (On/Off) "),
+                           padding=6)
     fline.pack(fill=tk.X, pady=3)
     line_count_lbl = ttk.Label(fline, text="", foreground="#555")
     line_count_lbl.pack(anchor="w")
-    ttk.Button(fline, text="輝線を選択… (種別・個別に On/Off)",
+    ttk.Button(fline, text=T("輝線を選択… (種別・個別に On/Off)",
+                             "Select lines… (by species / individually)"),
                command=lambda: open_line_selector()).pack(fill=tk.X, pady=2)
 
     # --- ボタン ---
     fb = ttk.Frame(left)
     fb.pack(fill=tk.X, pady=4)
-    ttk.Button(fb, text="計算 / 更新", command=lambda: update()).pack(
+    ttk.Button(fb, text=T("計算 / 更新", "Compute / Update"),
+               command=lambda: update()).pack(
         side=tk.LEFT, expand=True, fill=tk.X, padx=1)
-    ttk.Button(fb, text="レポート保存", command=lambda: save_report()).pack(
+    ttk.Button(fb, text=T("レポート保存", "Save report"),
+               command=lambda: save_report()).pack(
         side=tk.LEFT, expand=True, fill=tk.X, padx=1)
-    ttk.Button(fb, text="図を保存", command=lambda: save_figure()).pack(
+    ttk.Button(fb, text=T("図を保存", "Save figure"),
+               command=lambda: save_figure()).pack(
         side=tk.LEFT, expand=True, fill=tk.X, padx=1)
 
     # --- 結果テキスト ---
-    fr = ttk.LabelFrame(left, text=" 計算結果 ", padding=4)
+    fr = ttk.LabelFrame(left, text=T(" 計算結果 ", " Results "), padding=4)
     fr.pack(fill=tk.BOTH, expand=True, pady=3)
     txt = tk.Text(fr, width=46, height=24, font=("Courier", 11))
     txt.pack(fill=tk.BOTH, expand=True)
@@ -709,11 +791,30 @@ def run_gui():
     # ------------------------------------------------------------------
     # line_vars[i]  : METEOR_LINES[i]     の表示可否 (BooleanVar)
     # band_vars[j]  : MOLECULAR_BANDS[j]  の表示可否 (BooleanVar)
-    line_vars = {i: tk.BooleanVar(value=bool(e[4]))
-                 for i, e in enumerate(METEOR_LINES)}
-    band_vars = {j: tk.BooleanVar(value=True)
+    line_on = state.get("lines", [bool(e[4]) for e in METEOR_LINES])
+    band_on = state.get("bands", [True] * len(MOLECULAR_BANDS))
+    line_vars = {i: tk.BooleanVar(value=line_on[i])
+                 for i in range(len(METEOR_LINES))}
+    band_vars = {j: tk.BooleanVar(value=band_on[j])
                  for j in range(len(MOLECULAR_BANDS))}
     selector_state = {"win": None}
+
+    # 言語切替前の入力値を復元 (プリセット選択は preset_combo で復元済み)
+    for k, v in state.get("vars", {}).items():
+        vars_[k].set(v)
+
+    def capture_state():
+        """言語切替で画面を作り直すときに引き継ぐ入力状態。"""
+        return {
+            "geometry": root.geometry(),
+            "sensor": sensor_cb.get_key(),
+            "lens": lens_cb.get_key(),
+            "grating": grat_cb.get_key(),
+            "vars": {k: v.get() for k, v in vars_.items()},
+            "x0": x0_var.get(),
+            "lines": [line_vars[i].get() for i in range(len(METEOR_LINES))],
+            "bands": [band_vars[j].get() for j in range(len(MOLECULAR_BANDS))],
+        }
 
     def enabled_line_count():
         return (sum(1 for v in line_vars.values() if v.get())
@@ -727,7 +828,8 @@ def run_gui():
             return
         win = tk.Toplevel(root)
         selector_state["win"] = win
-        win.title("流星スペクトル輝線の選択 (On/Off)")
+        win.title(T("流星スペクトル輝線の選択 (On/Off)",
+                    "Select meteor emission lines (On/Off)"))
         win.geometry("360x620")
 
         # 上部: 一括操作ボタン
@@ -756,15 +858,17 @@ def run_gui():
                 v.set(True)
             update()
 
-        ttk.Button(top, text="全選択", width=8,
+        ttk.Button(top, text=T("全選択", "All on"), width=8,
                    command=lambda: set_all(True)).grid(row=0, column=0, padx=2)
-        ttk.Button(top, text="全解除", width=8,
+        ttk.Button(top, text=T("全解除", "All off"), width=8,
                    command=lambda: set_all(False)).grid(row=0, column=1, padx=2)
-        ttk.Button(top, text="強線のみ", width=8,
+        ttk.Button(top, text=T("強線のみ", "Strong only"), width=10,
                    command=set_strong_only).grid(row=0, column=2, padx=2)
-        ttk.Button(top, text="既定に戻す", width=10,
+        ttk.Button(top, text=T("既定に戻す", "Defaults"), width=10,
                    command=set_default).grid(row=0, column=3, padx=2)
-        ttk.Label(win, text="■=非常に強い  ●=強い  ・=通常 (強度は参考資料に基づく)",
+        ttk.Label(win, text=T("■=非常に強い  ●=強い  ・=通常 (強度は参考資料に基づく)",
+                              "■=very strong  ●=strong  ・=normal "
+                              "(per reference data)"),
                   foreground="#555", padding=(8, 0)).pack(anchor="w")
 
         # 中央: スクロール可能なチェックボックス領域
@@ -803,7 +907,7 @@ def run_gui():
                 for k in gidx:
                     line_vars[k].set(not allon)
                 update()
-            ttk.Button(hdr, text="種別ごと切替", width=12,
+            ttk.Button(hdr, text=T("種別ごと切替", "Toggle group"), width=12,
                        command=_toggle_group).pack(side=tk.RIGHT)
 
             for k in idxs:
@@ -817,7 +921,8 @@ def run_gui():
         # 分子バンド
         hdr = ttk.Frame(inner)
         hdr.pack(fill=tk.X, pady=(10, 0))
-        tk.Label(hdr, text="● 分子バンド (OH/AlO/TiO)", fg="#7B2FBE",
+        tk.Label(hdr, text=T("● 分子バンド (OH/AlO/TiO)",
+                             "● Molecular bands (OH/AlO/TiO)"), fg="#7B2FBE",
                  font=("", 10, "bold")).pack(side=tk.LEFT)
         for j, (name, la, lb, _row, _lvl) in enumerate(MOLECULAR_BANDS):
             ttk.Checkbutton(
@@ -831,7 +936,8 @@ def run_gui():
         cv.bind("<Button-5>", wheel, add="+")
         _bind_wheel_tree(inner, wheel)
 
-        ttk.Button(win, text="閉じる", command=win.withdraw).pack(pady=6)
+        ttk.Button(win, text=T("閉じる", "Close"),
+                   command=win.withdraw).pack(pady=6)
 
     # ------------------------------------------------------------------
     def read_params():
@@ -864,56 +970,92 @@ def run_gui():
     def build_report(p, r):
         lines = []
         A = lines.append
-        A("=== 基本光学量 ===")
-        A(f"センサー: {r['sensor_w_mm']:.2f} × {r['sensor_h_mm']:.2f} mm "
+        A(T("=== 基本光学量 ===", "=== Basic optics ==="))
+        A(T("センサー: ", "Sensor: ") + f"{r['sensor_w_mm']:.2f} × {r['sensor_h_mm']:.2f} mm "
           f"({p['nx']}×{p['ny']}px, {p['pix_um']}µm)")
-        A(f"視野角  水平: {r['fov_h_deg']:.2f}°  垂直: {r['fov_v_deg']:.2f}°")
-        A(f"        対角: {r['fov_d_deg']:.2f}°")
-        A(f"画素スケール: {r['scale_arcsec']:.2f} 秒角/px "
-          f"({r['scale_arcsec']/60:.3f} 分角/px)")
-        A(f"有効口径: {r['aperture_mm']:.1f} mm (f={p['f_mm']}mm, F{p['fnum']})")
+        A(T(f"視野角  水平: {r['fov_h_deg']:.2f}°  垂直: {r['fov_v_deg']:.2f}°",
+            f"FOV  H: {r['fov_h_deg']:.2f}°  V: {r['fov_v_deg']:.2f}°"))
+        A(T(f"        対角: {r['fov_d_deg']:.2f}°",
+            f"  Diag: {r['fov_d_deg']:.2f}°"))
+        A(T(f"画素スケール: {r['scale_arcsec']:.2f} 秒角/px "
+            f"({r['scale_arcsec']/60:.3f} 分角/px)",
+            f"Pixel scale: {r['scale_arcsec']:.2f} arcsec/px "
+            f"({r['scale_arcsec']/60:.3f} arcmin/px)"))
+        A(T("有効口径: ", "Aperture: ") + f"{r['aperture_mm']:.1f} mm "
+          f"(f={p['f_mm']}mm, F{p['fnum']})")
         A("")
-        A("=== 1次スペクトル (対物グレーティング) ===")
-        A(f"0次像位置: {r['x0_mm']:+.2f} mm (視野角 {r['alpha_deg']:+.2f}°)")
+        A(T("=== 1次スペクトル (対物グレーティング) ===",
+            "=== 1st-order spectrum (objective grating) ==="))
+        A(T(f"0次像位置: {r['x0_mm']:+.2f} mm (視野角 {r['alpha_deg']:+.2f}°)",
+            f"0th-order position: {r['x0_mm']:+.2f} mm "
+            f"(field angle {r['alpha_deg']:+.2f}°)"))
         if r.get("lam_cutoff_nm"):
-            A(f"伝搬限界波長: {r['lam_cutoff_nm']:.0f} nm"
-              + ("  ← 上限をこれ以上は回折不可" if r['lam_cutoff_nm'] < p['lam_max_nm'] else ""))
-        A(f"回折角: {fmt(r['theta1_min_deg'])}° (λ{p['lam_min_nm']:.0f}) 〜 "
-          f"{fmt(r['theta1_max_deg'])}° (λ{r['lam_eff_max_nm']:.0f})")
+            A(T("伝搬限界波長: ", "Cutoff wavelength: ")
+              + f"{r['lam_cutoff_nm']:.0f} nm"
+              + (T("  ← 上限をこれ以上は回折不可", "  ← no diffraction beyond this")
+                 if r['lam_cutoff_nm'] < p['lam_max_nm'] else ""))
+        A(T("回折角: ", "Diffraction angle: ")
+          + f"{fmt(r['theta1_min_deg'])}° (λ{p['lam_min_nm']:.0f})"
+          + T(" 〜 ", " – ")
+          + f"{fmt(r['theta1_max_deg'])}° (λ{r['lam_eff_max_nm']:.0f})")
         if r["spec_len_mm"] is not None:
-            A(f"像位置: {r['x1_min_mm']:+.2f} 〜 {r['x1_max_mm']:+.2f} mm")
-            A(f"スペクトル長: {r['spec_len_mm']:.2f} mm = {r['spec_len_px']:.0f} px")
+            A(T("像位置: ", "Image position: ")
+              + f"{r['x1_min_mm']:+.2f}" + T(" 〜 ", " – ")
+              + f"{r['x1_max_mm']:+.2f} mm")
+            A(T("スペクトル長: ", "Spectrum length: ")
+              + f"{r['spec_len_mm']:.2f} mm = {r['spec_len_px']:.0f} px")
         A("")
-        A("=== 画角内の占有割合 ===")
+        A(T("=== 画角内の占有割合 ===", "=== Fraction of field of view ==="))
         if r["frac_spec_fov"] is not None:
-            A(f"1次スペクトル角度スパン: {r['span_spec_deg']:.2f}° "
-              f"→ 水平視野の {100*r['frac_spec_fov']:.1f} %")
-            A(f"0次〜1次(λmax)全体:     {r['span_full_deg']:.2f}° "
-              f"→ 水平視野の {100*r['frac_full_fov']:.1f} %")
-            A(f"センサー右端で捉えられる最大波長: {fmt(r['lam_at_edge_nm'], 0)} nm")
-            A(f"評価帯域 ({p['lam_min_nm']:.0f}–{p['lam_max_nm']:.0f} nm) の"
-              f"捕捉率: {100*r['band_captured_frac']:.1f} %")
-            A("収まり判定: " + ("○ 0次+1次ともセンサー内"
-                               if r["fits_on_sensor"] else
-                               "× 1次の一部がセンサー外"))
+            A(T(f"1次スペクトル角度スパン: {r['span_spec_deg']:.2f}° "
+                f"→ 水平視野の {100*r['frac_spec_fov']:.1f} %",
+                f"1st-order angular span:   {r['span_spec_deg']:.2f}° "
+                f"→ {100*r['frac_spec_fov']:.1f} % of HFOV"))
+            A(T(f"0次〜1次(λmax)全体:     {r['span_full_deg']:.2f}° "
+                f"→ 水平視野の {100*r['frac_full_fov']:.1f} %",
+                f"0th to 1st (λmax) total: {r['span_full_deg']:.2f}° "
+                f"→ {100*r['frac_full_fov']:.1f} % of HFOV"))
+            A(T("センサー右端で捉えられる最大波長: ",
+                "Max λ at sensor right edge: ")
+              + f"{fmt(r['lam_at_edge_nm'], 0)} nm")
+            A(T(f"評価帯域 ({p['lam_min_nm']:.0f}–{p['lam_max_nm']:.0f} nm) の"
+                f"捕捉率: {100*r['band_captured_frac']:.1f} %",
+                f"Captured fraction of eval. band "
+                f"({p['lam_min_nm']:.0f}–{p['lam_max_nm']:.0f} nm): "
+                f"{100*r['band_captured_frac']:.1f} %"))
+            A(T("収まり判定: ", "Fit check: ")
+              + (T("○ 0次+1次ともセンサー内", "○ 0th + 1st both on sensor")
+                 if r["fits_on_sensor"] else
+                 T("× 1次の一部がセンサー外", "× part of 1st order off sensor")))
             if r.get("recommend_x0_frac") is not None:
-                A(f"推奨0次位置: 半幅の {r['recommend_x0_frac']:+.2f} "
-                  f"(スライダーで設定可)")
+                A(T(f"推奨0次位置: 半幅の {r['recommend_x0_frac']:+.2f} "
+                    f"(スライダーで設定可)",
+                    f"Recommended 0th position: {r['recommend_x0_frac']:+.2f} "
+                    f"of half-width (set via slider)"))
         else:
-            A("1次光が伝搬できません (溝本数×波長が大きすぎます)")
+            A(T("1次光が伝搬できません (溝本数×波長が大きすぎます)",
+                "1st order cannot propagate (groove density × λ too large)"))
         A("")
-        A("=== 波長分散 (1次) ===")
+        A(T("=== 波長分散 (1次) ===", "=== Dispersion (1st order) ==="))
         for lam, dl in r["dispersion_nm_per_px"].items():
-            A(f"  {lam:.0f} nm: " + (f"{dl:.3f} nm/px" if dl else "伝搬不可"))
+            A(f"  {lam:.0f} nm: " + (f"{dl:.3f} nm/px" if dl
+                                     else T("伝搬不可", "no propagation")))
         if r["R_2px_550"]:
-            A(f"2px サンプリング分解能 R(550nm) ≈ {r['R_2px_550']:.0f}")
+            A(T("2px サンプリング分解能 R(550nm) ≈ ",
+                "Resolving power R(550nm), 2-px sampling ≈ ")
+              + f"{r['R_2px_550']:.0f}")
         A("")
-        A("=== ブレーズ効率 (sinc² 近似) ===")
-        A(f"設計波長 {p['blaze_nm']:.0f} nm で 1次: "
-          f"{100*r['eff_1st_at_blaze']:.0f} %, 0次: {100*r['eff_0th_at_blaze']:.0f} %")
+        A(T("=== ブレーズ効率 (sinc² 近似) ===",
+            "=== Blaze efficiency (sinc² approx.) ==="))
+        A(T(f"設計波長 {p['blaze_nm']:.0f} nm で 1次: "
+            f"{100*r['eff_1st_at_blaze']:.0f} %, 0次: {100*r['eff_0th_at_blaze']:.0f} %",
+            f"At design λ {p['blaze_nm']:.0f} nm: 1st "
+            f"{100*r['eff_1st_at_blaze']:.0f} %, 0th {100*r['eff_0th_at_blaze']:.0f} %"))
         lam_c = 0.5 * (p['lam_min_nm'] + p['lam_max_nm'])
-        A(f"帯域中心 {lam_c:.0f} nm で 1次: "
-          f"{100*r['eff_1st_at_center']:.0f} %, 0次: {100*r['eff_0th_at_center']:.0f} %")
+        A(T(f"帯域中心 {lam_c:.0f} nm で 1次: "
+            f"{100*r['eff_1st_at_center']:.0f} %, 0次: {100*r['eff_0th_at_center']:.0f} %",
+            f"At band center {lam_c:.0f} nm: 1st "
+            f"{100*r['eff_1st_at_center']:.0f} %, 0th {100*r['eff_0th_at_center']:.0f} %"))
         return "\n".join(lines)
 
     # ------------------------------------------------------------------
@@ -1098,16 +1240,23 @@ def run_gui():
         p = read_params()
         if p is None:
             txt.delete("1.0", tk.END)
-            txt.insert(tk.END, "入力値が不正です。数値を確認してください。")
+            txt.insert(tk.END, T("入力値が不正です。数値を確認してください。",
+                                 "Invalid input. Please check the values."))
             return
         r = compute_system(p)
         last_result["p"], last_result["r"] = p, r
-        x0_lbl.config(text=f"0次位置: 半幅の {x0_var.get():+.2f}")
+        x0_lbl.config(text=T(f"0次位置: 半幅の {x0_var.get():+.2f}",
+                             f"0th-order position: {x0_var.get():+.2f} "
+                             f"of half-width"))
+        n_all = len(METEOR_LINES) + len(MOLECULAR_BANDS)
         line_count_lbl.config(
-            text=f"表示中: 輝線・バンド 計 {enabled_line_count()} 件 "
-                 f"(全 {len(METEOR_LINES) + len(MOLECULAR_BANDS)} 件)")
+            text=T(f"表示中: 輝線・バンド 計 {enabled_line_count()} 件 "
+                   f"(全 {n_all} 件)",
+                   f"Shown: {enabled_line_count()} lines/bands "
+                   f"(of {n_all})"))
         sensor_size_lbl.config(
-            text=f"→ センサー {r['sensor_w_mm']:.1f} × {r['sensor_h_mm']:.1f} mm")
+            text=T("→ センサー ", "→ sensor ")
+            + f"{r['sensor_w_mm']:.1f} × {r['sensor_h_mm']:.1f} mm")
         txt.delete("1.0", tk.END)
         txt.insert(tk.END, build_report(p, r))
         draw(p, r)
@@ -1121,10 +1270,12 @@ def run_gui():
         if not path:
             return
         with open(path, "w", encoding="utf-8") as fh:
-            fh.write("流星撮像・分光観測システム設計レポート\n")
+            fh.write(T("流星撮像・分光観測システム設計レポート\n",
+                       "Meteor Imaging & Spectroscopy System Design Report\n"))
             fh.write("=" * 50 + "\n")
             fh.write(build_report(last_result["p"], last_result["r"]))
-        messagebox.showinfo("保存", f"保存しました:\n{path}")
+        messagebox.showinfo(T("保存", "Saved"),
+                            T("保存しました:\n", "Saved:\n") + path)
 
     def save_figure():
         path = filedialog.asksaveasfilename(
@@ -1133,7 +1284,8 @@ def run_gui():
         if not path:
             return
         fig.savefig(path, dpi=200, bbox_inches="tight")
-        messagebox.showinfo("保存", f"保存しました:\n{path}")
+        messagebox.showinfo(T("保存", "Saved"),
+                            T("保存しました:\n", "Saved:\n") + path)
 
     # 左パネルの全ウィジェットにホイールスクロールをバインド
     _bind_wheel_tree(left, _wheel_handler(left_canvas))
@@ -1142,14 +1294,22 @@ def run_gui():
     root.bind("<Return>", update)
     update()
     root.mainloop()
+    if restart:
+        return restart["lang"], restart["state"]
+    return None
 
 
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="分光観測プランナー (Spectroscopic Observation Planner)")
     ap.add_argument("--selftest", action="store_true",
-                    help="計算ロジックの自己検証を実行して終了")
+                    help="計算ロジックの自己検証を実行して終了 / run self-test and exit")
+    ap.add_argument("--lang", choices=sorted(LANGS), default="ja",
+                    help="表示言語 / display language (default: ja)")
     args = ap.parse_args()
     if args.selftest:
         sys.exit(0 if selftest() else 1)
-    run_gui()
+    # 画面上で言語を切り替えると run_gui が (lang, state) を返すので作り直す
+    res = (args.lang, None)
+    while res:
+        res = run_gui(*res)
